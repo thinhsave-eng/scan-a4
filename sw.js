@@ -1,39 +1,54 @@
-// Đổi LIB khi thay thư viện trong lib/. File của app tự cập nhật khi có mạng.
-const LIB = 'lib-1', APP = 'app';
-const libs = ['opencv.js', 'pdf-lib.esm.min.js', 'fflate.js', 'tesseract.esm.min.js', 'worker.min.js', 'pdfjs/pdf.min.mjs', 'pdfjs/pdf.worker.min.mjs', 'core/tesseract-core-simd-lstm.wasm.js',
-  'core/tesseract-core-relaxedsimd-lstm.wasm.js', 'lang/vie.traineddata.gz', 'lang/eng.traineddata.gz'].map((f) => 'lib/' + f);
-const app = ['./', 'app.js', 'image.js', 'util.js', 'style.css', 'manifest.webmanifest', 'icon-180.png'];
-self.addEventListener('install', (e) => e.waitUntil((async () => {
-  await (await caches.open(APP)).addAll(app);
-  const c = await caches.open(LIB);
-  for (const f of libs) if (!await c.match(f)) await c.add(f);
-  await self.skipWaiting();
-})()));
+// Lưu app và thư viện trên máy để chạy khi mất mạng.
+// Thư viện: lấy trong lib/ nếu có, không có thì tải đúng phiên bản từ kho npm (jsDelivr).
+// Đổi phiên bản thư viện thì đổi cả tên LIB.
+const LIB = 'lib-1', APP = 'app', CDN = 'https://cdn.jsdelivr.net/npm/';
+const app = ['./', 'app.js', 'image.js', 'util.js', 'style.css', 'manifest.webmanifest', 'icon.svg'];
+const from = {
+  'opencv.js': '@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
+  'pdf-lib.esm.min.js': 'pdf-lib@1.17.1/dist/pdf-lib.esm.min.js',
+  'fflate.js': 'fflate@0.8.4/esm/browser.js',
+  'tesseract.esm.min.js': 'tesseract.js@7.0.0/dist/tesseract.esm.min.js',
+  'worker.min.js': 'tesseract.js@7.0.0/dist/worker.min.js',
+  'core/': 'tesseract.js-core@7.0.0/',
+  'lang/vie': '@tesseract.js-data/vie@1.0.0/4.0.0_best_int/vie',
+  'lang/eng': '@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng',
+  'pdfjs/pdf.': 'pdfjs-dist@4.10.38/legacy/build/pdf.',
+  'pdfjs/': 'pdfjs-dist@4.10.38/',
+};
+self.addEventListener('install', (e) => e.waitUntil(caches.open(APP).then((c) => c.addAll(app)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
   // chỉ dọn cache của app này: tên miền github.io dùng chung cho các kho khác
   for (const k of await caches.keys()) if (k.startsWith('lib-') && k !== LIB) await caches.delete(k);
   await self.clients.claim();
 })()));
+
+async function getLib(url, path) {
+  const c = await caches.open(LIB), hit = await c.match(url);
+  if (hit) return hit;
+  let r = await fetch(url);
+  const k = Object.keys(from).find((x) => path.startsWith(x));
+  if (!r.ok && k) r = await fetch(CDN + from[k] + path.slice(k.length));
+  if (!r.ok) return r;
+  const type = /\.m?js$/.test(path) ? 'text/javascript' : 'application/octet-stream';
+  const res = new Response(await r.blob(), { headers: { 'Content-Type': type } });
+  await c.put(url, res.clone());
+  return res;
+}
+async function getApp(req) {
+  const c = await caches.open(APP);
+  try {
+    const r = await fetch(req, { signal: AbortSignal.timeout(4000) });
+    if (r.ok) await c.put(req, r.clone());
+    return r;
+  } catch (err) {
+    const hit = await c.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    throw err;
+  }
+}
 self.addEventListener('fetch', (e) => {
-  const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  e.respondWith((async () => {
-    if (u.pathname.includes('/lib/')) {
-      const c = await caches.open(LIB), hit = await c.match(e.request);
-      if (hit) return hit;
-      const r = await fetch(e.request);
-      if (r.ok) e.waitUntil(c.put(e.request, r.clone()));
-      return r;
-    }
-    const c = await caches.open(APP);
-    try {
-      const r = await fetch(e.request, { signal: AbortSignal.timeout(4000) });
-      if (r.ok) await c.put(e.request, r.clone());
-      return r;
-    } catch (err) {
-      const hit = await c.match(e.request, { ignoreSearch: true });
-      if (hit) return hit;
-      throw err;
-    }
-  })());
+  const base = new URL('./', location.href).href, url = e.request.url;
+  if (e.request.method !== 'GET' || !url.startsWith(base)) return;
+  const path = url.slice(base.length);
+  e.respondWith(path.startsWith('lib/') ? getLib(url, path.slice(4)) : getApp(e.request));
 });

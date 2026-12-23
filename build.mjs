@@ -1,13 +1,12 @@
-// Tải thư viện đúng phiên bản vào lib/ và tạo biểu tượng. Chạy: node build.mjs (cần mạng)
+// Không bắt buộc. Tải sẵn thư viện vào lib/ để app không cần jsDelivr. Chạy: node build.mjs
 import { execSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const dir = mkdtempSync(join(tmpdir(), 'scan-a4-')), nm = join(dir, 'node_modules');
 writeFileSync(join(dir, 'package.json'), '{"private":true}');
-execSync('npm install --ignore-scripts --no-audit --no-fund --save-exact @techstark/opencv-js@4.10.0-release.1 tesseract.js@7.0.0 tesseract.js-core@7.0.0 pdf-lib@1.17.1 fflate@0.8.4 pdfjs-dist@4.10.38 @tesseract.js-data/vie@1.0.0 @tesseract.js-data/eng@1.0.0 @resvg/resvg-js@2.6.2', { cwd: dir, stdio: 'inherit' });
+execSync('npm install --ignore-scripts --no-audit --no-fund --save-exact @techstark/opencv-js@4.10.0-release.1 tesseract.js@7.0.0 tesseract.js-core@7.0.0 pdf-lib@1.17.1 fflate@0.8.4 pdfjs-dist@4.10.38 @tesseract.js-data/vie@1.0.0 @tesseract.js-data/eng@1.0.0', { cwd: dir, stdio: 'inherit' });
 
 const files = {
   '@techstark/opencv-js/dist/opencv.js': 'opencv.js',
@@ -28,7 +27,4 @@ const files = {
 rmSync('lib', { recursive: true, force: true });
 mkdirSync('lib');
 for (const [from, to] of Object.entries(files)) cpSync(join(nm, from), join('lib', to), { recursive: true });
-
-const { Resvg } = createRequire(join(dir, 'package.json'))('@resvg/resvg-js');
-for (const n of [180, 512]) writeFileSync(`icon-${n}.png`, new Resvg(readFileSync('icon.svg', 'utf8'), { fitTo: { mode: 'width', value: n } }).render().asPng());
 rmSync(dir, { recursive: true, force: true });

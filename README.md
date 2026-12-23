@@ -10,11 +10,11 @@ App web quét văn bản A4 bằng camera điện thoại. Mọi xử lý chạy
 
 ## Cài đặt
 
-1. Trên GitHub: **Settings > Pages > Source**, chọn **GitHub Actions**.
-2. Mở thẻ **Actions > Đưa app lên web > Run workflow**, chờ hiện dấu xanh. Từ lần sau, sửa code là trang tự cập nhật.
-3. Mở địa chỉ trang bằng Safari trên iPhone, bấm **Chia sẻ > Thêm vào MH chính**.
+1. Trên GitHub: **Settings > Pages**, mục **Branch** chọn `main`, thư mục `/ (root)`, bấm **Save**.
+2. Chờ vài phút, mở địa chỉ GitHub hiện ra bằng Safari trên iPhone (cửa sổ thường, không phải Riêng tư).
+3. Chờ dòng "Đã tải đủ", rồi bấm **Chia sẻ > Thêm vào MH chính**.
 
-Lấy mã từ kho này thì chạy `node build.mjs` một lần để tải thư viện vào `lib/`. Bản zip đầy đủ đã có sẵn.
+Lần mở đầu app tải khoảng 25 MB thư viện từ jsDelivr rồi lưu trên máy. Muốn không cần jsDelivr thì chạy `node build.mjs` để có sẵn thư mục `lib/`.
 Đặt ở máy chủ khác cũng được, chỉ cần chép cả thư mục và có https (camera bắt buộc https).
 Chạy trên máy tính: `python -m http.server` trong thư mục này rồi mở `http://localhost:8000`.
 
@@ -23,8 +23,8 @@ Chạy trên máy tính: `python -m http.server` trong thư mục này rồi m�
 - `app.js`: giao diện, camera, PDF, Word
 - `image.js`: tìm mép giấy, nắn thẳng, làm sạch nền
 - `util.js`: tên file, khoảng trang, tạo Word; kiểm tra bằng `node test.mjs`
-- `build.mjs`: tải thư viện đúng phiên bản, tạo biểu tượng
-- `sw.js`: chạy ngoại tuyến. Thay thư viện trong `lib/` thì đổi `LIB` thành tên mới, ví dụ `lib-2`
+- `sw.js`: lưu app, thư viện trên máy để chạy ngoại tuyến; ghi phiên bản thư viện
+- `build.mjs`: tải sẵn thư viện vào `lib/` (không bắt buộc)
 
 ## Chưa xử lý được
 
