@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import { safeName, defaultName, parseRanges, blocksToText, docxParts } from './util.js';
+assert.equal(safeName(' Công văn 405/VTNS.pdf '), 'Công văn 405-VTNS');
+assert.equal(safeName('...'), 'Scan');
+assert.equal(safeName('a\nb'), 'a-b');
+assert.equal(defaultName(new Date(2026, 0, 5, 7, 3)), 'Scan_2026-01-05_0703');
+assert.deepEqual(parseRanges('1-3, 5', 5), [[1, 3], [5, 5]]);
+for (const bad of ['', '0', '3-1', '1-9', 'a', '1--2']) assert.throws(() => parseRanges(bad, 5));
+const L = (text, x0, x1) => ({ text, bbox: { x0, x1 } });
+assert.equal(blocksToText([{ paragraphs: [{ lines: [L('TIÊU ĐỀ', 40, 60), L('một hai', 0, 100), L('ba.', 0, 20)] }] }]), 'TIÊU ĐỀ\nmột hai ba.');
+assert.equal(blocksToText([]), '');
+assert.equal(blocksToText([{ paragraphs: [{ lines: [L('x', 0, 100)] }, { lines: [L('GIÁM ĐỐC', 60, 95), L('Nguyễn Văn A', 55, 98)] }] }]), 'x\nGIÁM ĐỐC\nNguyễn Văn A');
+const doc = docxParts(['a & <b>\u0001', 'trang 2'])['word/document.xml'];
+assert.ok(doc.includes('a &amp; &lt;b&gt;</w:t>') && doc.split('pageBreakBefore').length === 2);
+console.log('OK');
