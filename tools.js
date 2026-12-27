@@ -121,7 +121,7 @@ function outputs(name) {
   const mode = $('tMode').value;
   if (mode === 'sel') {
     const s = pages.filter((p) => p.sel);
-    if (!s.length) throw new Error('Cậu chưa chọn trang nào');
+    if (!s.length) throw new Error('Chưa chọn trang nào');
     return [[name, s]];
   }
   if (mode === 'each') return pages.map((p, k) => [`${name}_trang ${String(k + 1).padStart(String(pages.length).length, '0')}`, [p]]);
@@ -138,7 +138,7 @@ async function go() {
     for (const [i, [n, list]] of sets.entries()) { say(`Đang tạo file ${i + 1}/${sets.length}…`); made[`${n}.pdf`] = await build(list); }
     file = sets.length === 1 ? { name, ext: 'pdf', data: Object.values(made)[0] } : { name, ext: 'zip', data: await zip(made) };
     say(sets.length === 1 ? 'Đã tạo file.' : `Đã tạo ${sets.length} file, nằm chung trong một file .zip.`);
-  } catch (e) { console.error(e); say(e.message || 'Chưa tạo được file, cậu thử lại nhé', true); }
+  } catch (e) { console.error(e); say(e.message || 'Chưa tạo được file, vui lòng thử lại', true); }
   busy = false; state();
   if (file) { unsaved.delete('tools'); askSave([file]); }
 }

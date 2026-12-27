@@ -31,7 +31,7 @@ job('nGo', 'nMsg', async (say) => {
     out.addPage([v.width, v.height]).drawImage(im, { x: 0, y: 0, width: v.width, height: v.height });
   }
   const data = await out.save();
-  if (data.length >= d.size * 0.95) { say(`File này vốn đã gọn (${sizeText(d.size)}), nén ở mức này không nhẹ hơn. Cậu thử mức mạnh hơn hoặc dùng luôn file gốc.`); return; }
+  if (data.length >= d.size * 0.95) { say(`File này vốn đã gọn (${sizeText(d.size)}), nén ở mức này không nhẹ hơn. Thử mức mạnh hơn hoặc dùng luôn file gốc.`); return; }
   say(`${sizeText(d.size)} còn ${sizeText(data.length)}, giảm ${Math.round(100 - data.length / d.size * 100)}%. Trang đã thành ảnh nên không bôi đen chép chữ được.`);
   askSave([{ name: `${nameOf(d)}_nen`, ext: 'pdf', data }]);
 });
@@ -73,7 +73,7 @@ const TO = {
         texts.push(blocksToText(data.blocks ?? []));
       }
     } finally { await worker?.terminate(); }
-    say(`Đã chuyển ${d.n} trang${scanned ? `, trong đó ${scanned} trang scan phải nhận diện chữ` : ''}. Bảng biểu và bố cục cần chỉnh lại. Cậu đối chiếu số tiền, ngày tháng với bản gốc.`);
+    say(`Đã chuyển ${d.n} trang${scanned ? `, trong đó ${scanned} trang scan phải nhận diện chữ` : ''}. Bảng biểu và bố cục cần chỉnh lại. Đối chiếu số tiền, ngày tháng với bản gốc.`);
     askSave([{ name: nameOf(d), ext: 'docx', data: await zip(docxParts(texts)) }]);
   },
   async xlsx(d, say) {
@@ -85,8 +85,8 @@ const TO = {
       const rows = linesToRows(lines); sheets.push({ name: `Trang ${i}`, rows });
       nums += rows.reduce((s, r) => s + r.cells.filter((c) => parseNumber(c) !== null).length, 0);
     }
-    if (!sheets.length) throw new Error('File này là bản scan, chưa chuyển sang Excel được. Cậu dùng bản PDF xuất từ phần mềm nhé.');
-    say(`Đã chuyển ${sheets.length} trang, mỗi trang một sheet, có ${nums} ô số.${skipped.length ? ` Bỏ qua trang scan: ${skipped.join(', ')}.` : ''} Cậu cộng lại các cột tiền để đối chiếu với tổng trên bản gốc.`);
+    if (!sheets.length) throw new Error('File này là bản scan, chưa chuyển sang Excel được. Dùng bản PDF xuất từ phần mềm.');
+    say(`Đã chuyển ${sheets.length} trang, mỗi trang một sheet, có ${nums} ô số.${skipped.length ? ` Bỏ qua trang scan: ${skipped.join(', ')}.` : ''} Cộng lại các cột tiền để đối chiếu với tổng trên bản gốc.`);
     askSave([{ name: nameOf(d), ext: 'xlsx', data: await zip(xlsxParts(sheets)) }]);
   },
 };
@@ -110,8 +110,8 @@ job('oGo', 'oMsg', async (say) => {
       done++; if (data.confidence < 80) low++;
     }
   } finally { await worker?.terminate(); }
-  if (!done) { say('Mọi trang trong file này đã có chữ, cậu tìm kiếm được luôn, không cần thêm.'); return; }
-  say(`Đã thêm lớp chữ cho ${done} trang.${low ? ` Có ${low} trang mờ, chữ chép ra dễ sai.` : ''} Chữ nhận diện chỉ để tìm và chép, cậu vẫn đối chiếu số với hình.`);
+  if (!done) { say('Mọi trang trong file này đã có chữ, tìm kiếm được ngay, không cần thêm.'); return; }
+  say(`Đã thêm lớp chữ cho ${done} trang.${low ? ` Có ${low} trang mờ, chữ chép ra dễ sai.` : ''} Chữ nhận diện chỉ để tìm và chép. Cần đối chiếu số với hình.`);
   askSave([{ name: `${nameOf(d)}_co chu`, ext: 'pdf', data: await out.save() }]);
 });
 // Nhận file từ phần Quét

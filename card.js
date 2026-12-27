@@ -24,7 +24,7 @@ for (const k of ['cF', 'cB']) {
     const src = await toCanvas(f, 2600), quad = findQuad(src);
     sides[k] = { src, quad: quad ?? fullQuad(src), flip: false }; unsaved.add('card');
     await draw(k);
-    $('cMsg').textContent = quad ? '' : 'Chưa nhận ra mép thẻ, cậu bấm Chỉnh góc nhé.';
+    $('cMsg').textContent = quad ? '' : 'Chưa nhận ra mép thẻ, cần bấm Chỉnh góc.';
   }, 'change');
   on(k + 'Fix', async () => { const q = await pickQuad(sides[k].src, sides[k].quad); if (q) { sides[k].quad = q; $('cMsg').textContent = ''; await draw(k); } });
   on(k + 'Rot', () => { sides[k].flip = !sides[k].flip; return draw(k); });
@@ -33,6 +33,6 @@ job('cGo', 'cMsg', async (say) => {
   const { PDFDocument } = await pdfLib(), doc = await PDFDocument.create(), W = 595.28, H = 841.89, mm = 72 / 25.4, w = 85.6 * mm, h = 53.98 * mm; // khổ thẻ chuẩn ISO
   const pg = doc.addPage([W, H]);
   for (const [i, k] of ['cF', 'cB'].entries()) pg.drawImage(await doc.embedJpg(await sides[k].out.arrayBuffer()), { x: (W - w) / 2, y: H - 110 - h - i * (h + 40), width: w, height: h });
-  say('Khi in, cậu chọn tỷ lệ 100% (Actual size) để đúng kích thước thẻ.'); unsaved.delete('card');
+  say('Khi in, chọn tỷ lệ 100% (Actual size) để đúng kích thước thẻ.'); unsaved.delete('card');
   askSave([{ name: 'CCCD_2 mat', ext: 'pdf', data: await doc.save() }]);
 });

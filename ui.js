@@ -12,20 +12,20 @@ export function toast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 5000);
 }
 export const on = (id, fn, ev = 'click') => $(id).addEventListener(ev, async (e) => {
-  try { await fn(e); } catch (err) { console.error(err); toast(err.message || 'Có lỗi, cậu thử lại nhé'); }
+  try { await fn(e); } catch (err) { console.error(err); toast(err.message || 'Có lỗi xảy ra, vui lòng thử lại'); }
 });
 // Việc chạy lâu: khóa nút, báo tiến độ và lỗi ngay dưới nút
 export const job = (btn, msg, fn) => on(btn, async () => {
   const say = (t) => { $(msg).textContent = t; };
   $(btn).disabled = true;
-  try { await fn(say); } catch (e) { console.error(e); say(e.message || 'Có lỗi, cậu thử lại nhé'); } finally { $(btn).disabled = false; }
+  try { await fn(say); } catch (e) { console.error(e); say(e.message || 'Có lỗi xảy ra, vui lòng thử lại'); } finally { $(btn).disabled = false; }
 });
 // Thư viện nặng chỉ nạp khi cần
-export const load = (src) => import(src).catch(() => { throw new Error('Chưa tải được thư viện, cậu kiểm tra mạng rồi thử lại nhé'); });
+export const load = (src) => import(src).catch(() => { throw new Error('Chưa tải được thư viện. Kiểm tra mạng rồi thử lại'); });
 export const isPdf = (f) => f.type === PDF || /\.pdf$/i.test(f.name);
 export const sizeText = (n) => (n < 1e6 ? `${Math.ceil(n / 1024)} KB` : `${(n / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} MB`);
 
-export const toBlob = (c, q = 0.88, type = 'image/jpeg') => new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('Máy hết bộ nhớ, cậu lưu bớt trang rồi thử lại nhé'))), type, q));
+export const toBlob = (c, q = 0.88, type = 'image/jpeg') => new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('Máy hết bộ nhớ. Lưu bớt trang rồi thử lại'))), type, q));
 export async function toCanvas(blob, max = 3500) {
   const url = URL.createObjectURL(blob);
   try {
@@ -105,7 +105,7 @@ export const routes = {
   trang: ['viewTools', 'Sắp xếp trang', 'Đổi thứ tự, xoay, xóa từng trang rồi xuất ra file mới.'],
   so: ['viewTools', 'Đánh số, đóng dấu', 'Thêm số trang và dấu chữ như BẢN SAO vào mọi trang.'],
   anh: ['viewTools', 'Ảnh sang PDF', 'Chọn ảnh, mỗi ảnh thành một trang A4.'],
-  dien: ['viewFill', 'Điền chữ, chữ ký', 'Đặt chữ, ngày tháng, dấu tích hoặc ảnh chữ ký của cậu lên trang.'],
+  dien: ['viewFill', 'Điền chữ, chữ ký', 'Đặt chữ, ngày tháng, dấu tích hoặc ảnh chữ ký lên trang.'],
   nen: ['viewShrink', 'Nén PDF', 'Giảm dung lượng để gửi thư. Hiệu quả nhất với file scan.'],
   doi: ['viewConvert', 'Chuyển đổi PDF', 'Chuyển PDF sang Word, Excel hoặc ảnh.'],
 };

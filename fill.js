@@ -53,7 +53,7 @@ function remove() { items = items.filter((x) => x !== cur); if (!items.length) u
 
 on('fIn', async (e) => {
   const f = e.target.files[0]; e.target.value = '';
-  if (!f || (items.length && !confirm('Mở file khác sẽ bỏ các mục đang điền. Cậu tiếp tục nhé?'))) return;
+  if (!f || (items.length && !confirm('Mở file khác sẽ bỏ các mục đang điền. Tiếp tục?'))) return;
   $('fInfo').textContent = `Đang mở "${f.name}"…`;
   let d;
   try { d = await openDoc(f); } catch (err) { $('fInfo').textContent = err.message; return; }
@@ -86,7 +86,7 @@ function inkOnly(c) {
   }
   let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
   for (let y = 0, i = 3; y < c.height; y++) for (let x = 0; x < c.width; x++, i += 4) if (p[i] > 90) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-  if (x1 < 0) throw new Error('Không thấy nét chữ ký trong ảnh, cậu chụp rõ hơn trên giấy trắng nhé');
+  if (x1 < 0) throw new Error('Không thấy nét chữ ký trong ảnh, cần chụp rõ hơn trên giấy trắng');
   g.putImageData(im, 0, 0);
   const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
   o.getContext('2d').drawImage(c, -x0, -y0);
@@ -95,7 +95,7 @@ function inkOnly(c) {
 
 job('fGo', 'fMsg', async (say) => {
   const list = items.filter((it) => it.pt === undefined || it.text.trim());
-  if (!list.length) throw new Error('Cậu chưa thêm mục nào lên trang');
+  if (!list.length) throw new Error('Chưa thêm mục nào lên trang');
   say('Đang tạo file…');
   const { PDFDocument, degrees } = await pdfLib(), out = await PDFDocument.load(await doc.lib.save()); // bản sao, để sửa tiếp rồi xuất lại được
   for (const it of list) {
