@@ -48,7 +48,7 @@ function textItem(it) { // cỡ chữ theo điểm, ảnh chữ cao 190/120 cỡ
   Object.assign(it, textPng(it.text || ' ', it.color, { bold: false }));
   it.w = it.pt * 190 / 120 * it.ar / size().W;
 }
-function add(it) { items.push({ page, x: 0.3, y: 0.4, ...it }); it = items.at(-1); if (it.pt) textItem(it); unsaved.add('fill'); select(it); }
+function add(it) { items.push({ page, x: 0.3, y: 0.2 + (items.filter((o) => o.page === page).length % 8) * 0.06, ...it }); it = items.at(-1); if (it.pt) textItem(it); unsaved.add('fill'); select(it); $('fStage').scrollIntoView({ block: 'start' }); }
 function remove() { items = items.filter((x) => x !== cur); if (!items.length) unsaved.delete('fill'); select(null); }
 
 on('fIn', async (e) => {
@@ -63,7 +63,7 @@ on('fIn', async (e) => {
 }, 'change');
 on('fPrev', () => { page--; return show(); });
 on('fNext', () => { page++; return show(); });
-on('fAddText', () => { add({ text: 'Nội dung', pt: 13, color: '#111111' }); $('fText').select(); });
+on('fAddText', () => { add({ text: 'Nội dung', pt: 13, color: '#111111' }); if (matchMedia('(pointer:fine)').matches) $('fText').select(); }); // điện thoại: chưa bật bàn phím để còn thấy trang
 on('fAddDate', () => { const d = new Date(), p = (n) => String(n).padStart(2, '0'); add({ text: `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`, pt: 13, color: '#111111' }); });
 on('fAddTick', () => add({ text: '✓', pt: 16, color: '#111111' }));
 on('fText', (e) => { cur.text = e.target.value; textItem(cur); draw(); }, 'input');

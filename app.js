@@ -1,35 +1,12 @@
+import { $, PDF, on, toast, isPdf, toBlob, toCanvas, fullQuad, askSave, unsaved } from './ui.js';
 import { cvReady, findQuad, renderPage, signature, similarity } from './image.js';
-import { safeName, defaultName, parseRanges, blocksToText, docxParts } from './util.js';
+import { defaultName, blocksToText, docxParts } from './util.js';
+import { pickQuad } from './crop.js';
+import { pdfLib, openView, addImage, zip } from './pdfkit.js';
+import { ocrWorker } from './ocr.js';
+import { findable } from './convert.js';
 
-const $ = (id) => document.getElementById(id);
 const pages = []; // {src: ảnh gốc, quad: 4 góc, mode, ink, rot, out: ảnh đã làm sạch, url}
-const PDF = 'application/pdf', DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
-
-let toastTimer;
-function toast(msg) {
-  $('toast').textContent = msg; $('toast').hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 5000);
-}
-const on = (id, fn, ev = 'click') => $(id).addEventListener(ev, async (e) => {
-  try { await fn(e); } catch (err) { console.error(err); toast(err.message || 'Có lỗi, cậu thử lại nhé'); }
-});
-// Thư viện nặng chỉ nạp khi cần
-const load = (src) => import(src).catch(() => { throw new Error('Chưa tải được thư viện, cậu kiểm tra mạng rồi thử lại nhé'); });
-const toBlob = (c, q = 0.88) => new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('Máy hết bộ nhớ, cậu lưu bớt trang rồi thử lại nhé'))), 'image/jpeg', q));
-
-async function toCanvas(blob, max = 3500) {
-  const url = URL.createObjectURL(blob);
-  try {
-    const im = new Image(); im.src = url;
-    await im.decode().catch(() => { throw new Error('Không đọc được ảnh này'); });
-    const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
-    const c = document.createElement('canvas');
-    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
-    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-    return c;
-  } finally { URL.revokeObjectURL(url); }
-}
-const fullQuad = (c) => [{ x: 0, y: 0 }, { x: c.width, y: 0 }, { x: c.width, y: c.height }, { x: 0, y: c.height }];
 
 /* ---------- Trang quét ---------- */
 let importing = false; // đang mở file thì khóa nút xuất, tránh thiếu trang
@@ -56,9 +33,10 @@ async function addPage(canvas, quad, replace, pdf = false) {
   return process(page, canvas);
 }
 function drawGrid() {
+  if (pages.length) unsaved.add('scan'); else unsaved.delete('scan');
   $('empty').hidden = pages.length > 0;
   $('exports').hidden = !pages.length;
-  $('toPdf').disabled = $('toWord').disabled = $('imgIn').disabled = importing || pages.some((p) => !p.out || p.busy);
+  $('toPdf').disabled = $('toWord').disabled = $('toFind').disabled = $('imgIn').disabled = importing || pages.some((p) => !p.out || p.busy);
   $('camCount').textContent = pages.length ? `(${pages.length})` : '';
   $('grid').replaceChildren(...pages.map((p, i) => {
     const li = document.createElement('li'), b = document.createElement('button'), box = document.createElement('span'), s = document.createElement('small');
@@ -67,14 +45,10 @@ function drawGrid() {
     return li;
   }));
 }
-const isPdf = (f) => f.type === PDF || /\.pdf$/i.test(f.name);
 async function importPdf(f) {
   toast(`Đang mở "${f.name}"…`);
-  const lib = await load('./lib/pdfjs/pdf.min.mjs'), base = new URL('lib/pdfjs/', location.href).href;
-  lib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';
-  const task = lib.getDocument({ data: await f.arrayBuffer(), cMapUrl: base + 'cmaps/', cMapPacked: true, standardFontDataUrl: base + 'standard_fonts/' });
+  const doc = await openView(await f.arrayBuffer(), f.name);
   try {
-    const doc = await task.promise.catch((e) => { throw new Error(e.name === 'PasswordException' ? `"${f.name}" đang đặt mật khẩu, cậu gỡ mật khẩu trước nhé` : `Không đọc được "${f.name}"`); });
     for (let i = 1; i <= doc.numPages; i++) {
       const pg = await doc.getPage(i), v = pg.getViewport({ scale: 1 });
       const viewport = pg.getViewport({ scale: 2339 / Math.max(v.width, v.height) }), c = document.createElement('canvas');
@@ -83,7 +57,7 @@ async function importPdf(f) {
       await addPage(c, null, null, true);
       pg.cleanup();
     }
-  } finally { $('toast').hidden = true; await task.destroy(); }
+  } finally { $('toast').hidden = true; await doc.destroy(); }
 }
 on('imgIn', async (e) => {
   const files = [...e.target.files]; e.target.value = '';
@@ -219,158 +193,19 @@ on('edDel', () => {
   closeEditor(); drawGrid();
 });
 
-/* ---------- Chỉnh 4 góc ---------- */
-let crop = null;
 on('edCrop', async () => {
-  const c = await toCanvas(cur.src);
-  crop = { c, q: cur.quad.map((p) => ({ ...p })), hold: -1 };
-  $('crop').hidden = false; drawCrop();
-});
-function cropView() { // ảnh nằm giữa khung, chừa lề để dễ kéo góc
-  const cv = $('cropCv'), r = cv.getBoundingClientRect(), pad = 28;
-  const k = Math.min((r.width - 2 * pad) / crop.c.width, (r.height - 2 * pad) / crop.c.height);
-  return { r, k, x: (r.width - crop.c.width * k) / 2, y: (r.height - crop.c.height * k) / 2 };
-}
-function drawCrop() {
-  if (!crop) return;
-  const cv = $('cropCv'), { r, k, x, y } = cropView(), dpr = devicePixelRatio, g = cv.getContext('2d');
-  cv.width = r.width * dpr; cv.height = r.height * dpr; g.scale(dpr, dpr);
-  g.drawImage(crop.c, x, y, crop.c.width * k, crop.c.height * k);
-  const s = crop.q.map((p) => ({ x: x + p.x * k, y: y + p.y * k }));
-  g.beginPath(); s.forEach((p) => g.lineTo(p.x, p.y)); g.closePath(); g.strokeStyle = '#5ea2ff'; g.lineWidth = 2; g.stroke();
-  s.forEach((p) => { g.beginPath(); g.arc(p.x, p.y, 13, 0, 7); g.fillStyle = '#ffffff66'; g.fill(); g.lineWidth = 3; g.stroke(); });
-  if (crop.hold < 0) return;
-  const p = crop.q[crop.hold], R = 56, cx = s[crop.hold].x < r.width / 2 ? r.width - R - 10 : R + 10, cy = R + 10, z = Math.max(k * 3, 1); // kính lúp
-  g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip(); g.fillStyle = '#070d16'; g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
-  g.drawImage(crop.c, cx - p.x * z, cy - p.y * z, crop.c.width * z, crop.c.height * z);
-  g.strokeStyle = '#c81e28'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - 14, cy); g.lineTo(cx + 14, cy); g.moveTo(cx, cy - 14); g.lineTo(cx, cy + 14); g.stroke();
-  g.restore(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.strokeStyle = '#fff'; g.stroke();
-}
-const cropPos = (e) => { const v = cropView(); return { x: (e.clientX - v.r.left - v.x) / v.k, y: (e.clientY - v.r.top - v.y) / v.k, k: v.k }; };
-$('cropCv').addEventListener('pointerdown', (e) => {
-  const p = cropPos(e), d = crop.q.map((q) => Math.hypot(q.x - p.x, q.y - p.y)), i = d.indexOf(Math.min(...d));
-  if (d[i] * p.k > 48) return;
-  crop.hold = i; crop.dx = crop.q[i].x - p.x; crop.dy = crop.q[i].y - p.y;
-  e.target.setPointerCapture(e.pointerId); drawCrop();
-});
-$('cropCv').addEventListener('pointermove', (e) => {
-  if (!crop || crop.hold < 0) return;
-  const p = cropPos(e), lim = (v, m) => Math.min(m, Math.max(0, v));
-  crop.q[crop.hold] = { x: lim(p.x + crop.dx, crop.c.width), y: lim(p.y + crop.dy, crop.c.height) }; drawCrop();
-});
-for (const ev of ['pointerup', 'pointercancel']) $('cropCv').addEventListener(ev, () => { if (crop) { crop.hold = -1; drawCrop(); } });
-addEventListener('resize', drawCrop);
-const closeCrop = () => { crop = null; $('crop').hidden = true; };
-on('crCancel', closeCrop);
-on('crOk', () => {
-  const q = crop.q, turn = q.map((p, i) => { const a = q[(i + 1) % 4], b = q[(i + 2) % 4]; return (a.x - p.x) * (b.y - a.y) - (a.y - p.y) * (b.x - a.x); });
-  if (turn.some((t) => t <= 0)) throw new Error('4 góc đang bị chéo nhau, cậu kéo lại giúp tớ nhé');
-  closeCrop(); return change({ quad: q, fit: !!cur.pdf });
+  const page = cur, quad = await pickQuad(await toCanvas(page.src), page.quad);
+  if (quad && cur === page) return change({ quad, fit: !!page.pdf });
 });
 
-/* ---------- Lưu file, đổi tên ---------- */
-// files: [{name, ext, data}]. Tạo xong mới hiện nút lưu vì iPhone chỉ cho chia sẻ ngay sau khi chạm.
-let toSave = [];
-function askSave(files) {
-  toSave = files;
-  $('names').replaceChildren(...files.map((f) => {
-    const l = document.createElement('label'), i = document.createElement('input');
-    i.value = f.name; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Tên file'); i.enterKeyHint = 'done';
-    f.input = i; l.append(i, '.' + f.ext); return l;
-  }));
-  $('saveMsg').textContent = '';
-  $('save').showModal();
-}
-$('save').querySelector('form').addEventListener('submit', (e) => { if (e.submitter?.value !== 'cancel') { e.preventDefault(); $('saveGo').click(); } });
-$('names').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
-on('saveGo', async () => {
-  const used = new Set();
-  const list = toSave.map((f) => {
-    const base = safeName(f.input.value, f.name); let n = base, i = 2;
-    while (used.has(n.toLowerCase() + f.ext)) n = `${base} (${i++})`;
-    used.add(n.toLowerCase() + f.ext); f.input.value = n;
-    return new File([f.data], `${n}.${f.ext}`, { type: f.ext === 'pdf' ? PDF : DOCX });
-  });
-  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: list })) {
-    try { await navigator.share({ files: list }); $('save').close(); return; } catch (e) { if (e.name === 'AbortError') return; }
-  }
-  for (const f of list) {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    await new Promise((r) => setTimeout(r, 300));
-  }
-  $('saveMsg').textContent = 'Đã gửi file vào mục Tải về';
-});
-const pdfLib = () => load('./lib/pdf-lib.esm.min.js');
-async function addImage(doc, blob) {
-  const im = await doc.embedJpg(await blob.arrayBuffer()), land = im.width > im.height;
-  const [W, H] = land ? [841.89, 595.28] : [595.28, 841.89], k = Math.min(W / im.width, H / im.height);
-  doc.addPage([W, H]).drawImage(im, { x: (W - im.width * k) / 2, y: (H - im.height * k) / 2, width: im.width * k, height: im.height * k });
-}
-on('toPdf', async () => {
+/* ---------- Xuất file ---------- */
+async function scanPdf() {
   const { PDFDocument } = await pdfLib(), doc = await PDFDocument.create();
   for (const p of pages) await addImage(doc, p.out);
-  askSave([{ name: defaultName(), ext: 'pdf', data: await doc.save() }]);
-});
-
-/* ---------- Gộp, tách ---------- */
-const openPdf = async (f) => {
-  const { PDFDocument } = await pdfLib();
-  try { return await PDFDocument.load(await f.arrayBuffer()); } catch (e) {
-    throw new Error(/encrypt/i.test(e.message) ? `"${f.name}" đang đặt mật khẩu, cậu gỡ mật khẩu trước nhé` : `Không đọc được "${f.name}"`);
-  }
-};
-const merge = [];
-function drawMerge() {
-  $('mergeGo').disabled = merge.length < 2;
-  $('mergeList').replaceChildren(...merge.map((m, i) => {
-    const li = document.createElement('li'), s = document.createElement('span');
-    s.textContent = `${m.name} (${m.count} trang)`; li.append(s);
-    const b = (t, label, fn, off) => { const x = document.createElement('button'); x.textContent = t; x.setAttribute('aria-label', `${label} ${m.name}`); x.disabled = off; x.onclick = () => { fn(); drawMerge(); }; li.append(x); };
-    b('↑', 'Lên trước', () => merge.splice(i - 1, 0, ...merge.splice(i, 1)), i === 0);
-    b('↓', 'Ra sau', () => merge.splice(i + 1, 0, ...merge.splice(i, 1)), i === merge.length - 1);
-    b('×', 'Bỏ', () => merge.splice(i, 1), false);
-    return li;
-  }));
+  return doc.save();
 }
-on('mergeIn', async (e) => {
-  const files = [...e.target.files]; e.target.value = '';
-  const bad = [];
-  for (const f of files) {
-    try {
-      if (isPdf(f)) { const doc = await openPdf(f); merge.push({ name: f.name, doc, count: doc.getPageCount() }); }
-      else merge.push({ name: f.name, jpg: await toBlob(await toCanvas(f, 2400)), count: 1 });
-    } catch (err) { bad.push(err.message); }
-  }
-  drawMerge();
-  if (bad.length) toast(bad.join('. '));
-}, 'change');
-on('mergeGo', async () => {
-  const { PDFDocument } = await pdfLib(), out = await PDFDocument.create();
-  for (const m of merge) {
-    if (m.jpg) await addImage(out, m.jpg);
-    else (await out.copyPages(m.doc, m.doc.getPageIndices())).forEach((p) => out.addPage(p));
-  }
-  askSave([{ name: `${safeName(merge[0].name).replace(/\.\w{3,4}$/, '')}_gop`, ext: 'pdf', data: await out.save() }]);
-});
-let split = null;
-on('splitIn', async (e) => {
-  const f = e.target.files[0]; e.target.value = '';
-  if (!f) return;
-  const doc = await openPdf(f);
-  split = { name: safeName(f.name), doc, n: doc.getPageCount() };
-  $('splitInfo').textContent = `${f.name}: ${split.n} trang`;
-  $('ranges').disabled = $('splitGo').disabled = false;
-}, 'change');
-on('splitGo', async () => {
-  const { PDFDocument } = await pdfLib(), files = [];
-  for (const [a, b] of parseRanges($('ranges').value, split.n)) {
-    const out = await PDFDocument.create();
-    (await out.copyPages(split.doc, Array.from({ length: b - a + 1 }, (_, i) => a - 1 + i))).forEach((p) => out.addPage(p));
-    files.push({ name: `${split.name}_trang ${a === b ? a : `${a}-${b}`}`, ext: 'pdf', data: await out.save() });
-  }
-  askSave(files);
-});
+on('toPdf', async () => askSave([{ name: defaultName(), ext: 'pdf', data: await scanPdf() }]));
+on('toFind', async () => findable(new File([await scanPdf()], `${defaultName()}.pdf`, { type: PDF })));
 
 /* ---------- Nhận diện chữ, xuất Word ---------- */
 let ocrRun = 0;
@@ -380,12 +215,7 @@ on('toWord', async () => {
   msg.textContent = 'Đang chuẩn bị bộ nhận diện chữ…';
   let worker, now = 0;
   try {
-    const { default: Tesseract } = await load('./lib/tesseract.esm.min.js');
-    const at = (p) => new URL(p, location.href).href;
-    worker = await Tesseract.createWorker($('lang').value, 1, {
-      workerPath: at('lib/worker.min.js'), corePath: at('lib/core'), langPath: at('lib/lang'), workerBlobURL: false, cacheMethod: 'none',
-      logger: (m) => { if (run === ocrRun && m.status === 'recognizing text') msg.textContent = `Đang đọc trang ${now}/${pages.length}: ${Math.round(m.progress * 100)}%`; },
-    });
+    worker = await ocrWorker($('lang').value, (p) => { if (run === ocrRun) msg.textContent = `Đang đọc trang ${now}/${pages.length}: ${p}%`; });
     let low = false;
     for (const p of [...pages]) {
       if (run !== ocrRun) return;
@@ -407,20 +237,11 @@ on('toWord', async () => {
 on('lang', () => $('toWord').click(), 'change');
 on('ocBack', () => { ocrRun++; $('ocr').hidden = true; });
 on('ocSave', async () => {
-  const fflate = await load('./lib/fflate.js');
-  const parts = docxParts([...document.querySelectorAll('#ocPages textarea')].map((t) => t.value));
-  const data = fflate.zipSync(Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, fflate.strToU8(v)])));
+  const data = await zip(docxParts([...document.querySelectorAll('#ocPages textarea')].map((t) => t.value)));
   askSave([{ name: defaultName(), ext: 'docx', data }]);
 });
 
 /* ---------- Khởi động ---------- */
-function tab(scan) {
-  $('viewScan').hidden = $('bar').hidden = !scan; $('viewPdf').hidden = scan;
-  $('tabScan').setAttribute('aria-selected', scan); $('tabPdf').setAttribute('aria-selected', !scan);
-}
-on('tabScan', () => tab(true));
-on('tabPdf', () => tab(false));
-addEventListener('beforeunload', (e) => { if (pages.length) e.preventDefault(); });
 // Biểu tượng khi thêm vào màn hình chính: iPhone cần ảnh PNG nên vẽ từ SVG
 (async () => {
   const im = new Image(); im.src = 'icon.svg'; await im.decode();
