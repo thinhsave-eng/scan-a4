@@ -25,6 +25,20 @@ header{display:flex;align-items:center;gap:4px;padding:calc(8px + env(safe-area-
 .hero{grid-column:span 2;padding:10px 34px;gap:28px}.hero svg{width:clamp(80px,12vh,112px);height:clamp(80px,12vh,112px)}.hero b{font-size:27px}
 .drop{min-height:230px;border-style:dashed;background:#f5f9ff;font-size:18px}.drop span{display:block}
 .card:has(.msg:not(:empty)) .drop{min-height:64px;font-size:16px}}
+/* Điện thoại: mỗi nhóm một thẻ trắng, 4 biểu tượng một hàng; nhóm đầu có ô quét lớn và 2 ô ngang */
+@media(max-width:599px){#home{padding:4px 16px 24px}#home h2{font-size:15px;color:var(--ink);margin:20px 4px 8px}
+.tiles{grid-template-columns:repeat(4,1fr);gap:0;background:#fff;border-radius:18px;padding:8px 4px}
+.tiles a:not(.hero){background:none;padding:10px 3px;gap:7px;justify-items:center;text-align:center;border-radius:12px}
+.tiles a:not(.hero) svg{width:50px;height:50px;padding:8px;margin:0;background:#eaf1fb;border-radius:14px}
+.tiles a:not(.hero) b{font-size:13px;font-weight:500;line-height:1.35;text-wrap:balance}.tiles a:not(.hero) span{display:none}
+.tiles a:not(.hero):active{background:#eaf1fb}
+.tiles:has(.hero){grid-template-columns:1fr 1fr;gap:10px;background:none;padding:0}
+.tiles:has(.hero) a:not(.hero){background:#fff;border-radius:16px;padding:10px;grid-template-columns:auto 1fr;gap:8px;align-items:center;justify-items:start;text-align:left}
+.tiles:has(.hero) a:not(.hero) svg{width:42px;height:42px;padding:6px;border-radius:12px}.tiles:has(.hero) a:not(.hero) b{font-size:14px;font-weight:600}
+.hero{border-radius:18px;padding:18px;gap:16px}.hero svg{width:64px;height:64px}.hero b{font-size:20px}.hero span{font-size:14px;line-height:1.4;display:block;margin-top:2px}
+.drop{min-height:112px;border-style:dashed;background:#f5f9ff;font-size:17px}.card:has(.msg:not(:empty)) .drop{min-height:48px;font-size:16px}
+#tActs{display:grid!important;grid-template-columns:repeat(3,1fr)}#tCount{grid-column:1/-1;font-size:14px;color:var(--mute)}
+#exports .btn{padding:8px 4px;font-size:15px;white-space:nowrap}}
 .dragging .drop{background:#dce9fb;border-style:solid}
 .privacy{color:var(--mute);font-size:14px;margin:26px 2px 0!important}
 
