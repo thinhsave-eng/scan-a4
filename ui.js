@@ -1,0 +1,105 @@
+// Dùng chung cho mọi công cụ: chuyển màn hình, thông báo, đọc ảnh, lưu file
+import { safeName } from './util.js';
+
+export const $ = (id) => document.getElementById(id);
+export const PDF = 'application/pdf';
+const OOXML = 'application/vnd.openxmlformats-officedocument.';
+const TYPES = { pdf: PDF, docx: OOXML + 'wordprocessingml.document', xlsx: OOXML + 'spreadsheetml.sheet', jpg: 'image/jpeg', png: 'image/png', zip: 'application/zip' };
+
+let toastTimer;
+export function toast(msg) {
+  $('toast').textContent = msg; $('toast').hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 5000);
+}
+export const on = (id, fn, ev = 'click') => $(id).addEventListener(ev, async (e) => {
+  try { await fn(e); } catch (err) { console.error(err); toast(err.message || 'Có lỗi, cậu thử lại nhé'); }
+});
+// Việc chạy lâu: khóa nút, báo tiến độ và lỗi ngay dưới nút
+export const job = (btn, msg, fn) => on(btn, async () => {
+  const say = (t) => { $(msg).textContent = t; };
+  $(btn).disabled = true;
+  try { await fn(say); } catch (e) { console.error(e); say(e.message || 'Có lỗi, cậu thử lại nhé'); } finally { $(btn).disabled = false; }
+});
+// Thư viện nặng chỉ nạp khi cần
+export const load = (src) => import(src).catch(() => { throw new Error('Chưa tải được thư viện, cậu kiểm tra mạng rồi thử lại nhé'); });
+export const isPdf = (f) => f.type === PDF || /\.pdf$/i.test(f.name);
+export const sizeText = (n) => (n < 1e6 ? `${Math.ceil(n / 1024)} KB` : `${(n / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} MB`);
+
+export const toBlob = (c, q = 0.88, type = 'image/jpeg') => new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('Máy hết bộ nhớ, cậu lưu bớt trang rồi thử lại nhé'))), type, q));
+export async function toCanvas(blob, max = 3500) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const im = new Image(); im.src = url;
+    await im.decode().catch(() => { throw new Error('Không đọc được ảnh này'); });
+    const k = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    return c;
+  } finally { URL.revokeObjectURL(url); }
+}
+export const fullQuad = (c) => [{ x: 0, y: 0 }, { x: c.width, y: 0 }, { x: c.width, y: c.height }, { x: 0, y: c.height }];
+
+/* ---------- Lưu file, đổi tên ---------- */
+// files: [{name, ext, data}]. Tạo xong mới hiện nút lưu vì iPhone chỉ cho chia sẻ ngay sau khi chạm.
+let toSave = [];
+export function askSave(files) {
+  toSave = files;
+  $('names').replaceChildren(...files.map((f) => {
+    const l = document.createElement('label'), i = document.createElement('input');
+    i.value = f.name; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Tên file'); i.enterKeyHint = 'done';
+    f.input = i; l.append(i, '.' + f.ext); return l;
+  }));
+  $('saveMsg').textContent = '';
+  $('save').showModal();
+}
+$('save').querySelector('form').addEventListener('submit', (e) => { if (e.submitter?.value !== 'cancel') { e.preventDefault(); $('saveGo').click(); } });
+$('names').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+on('saveGo', async () => {
+  const used = new Set();
+  const list = toSave.map((f) => {
+    const base = safeName(f.input.value, f.name); let n = base, i = 2;
+    while (used.has(n.toLowerCase() + f.ext)) n = `${base} (${i++})`;
+    used.add(n.toLowerCase() + f.ext); f.input.value = n;
+    return new File([f.data], `${n}.${f.ext}`, { type: TYPES[f.ext] });
+  });
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: list })) {
+    try { await navigator.share({ files: list }); $('save').close(); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  for (const f of list) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  $('saveMsg').textContent = 'Đã gửi file vào mục Tải về';
+});
+
+// Việc đang dở của từng công cụ, để nhắc trước khi đóng trang
+export const unsaved = new Set();
+addEventListener('beforeunload', (e) => { if (unsaved.size) e.preventDefault(); });
+
+/* ---------- Chuyển màn hình ---------- */
+// Mỗi ô ở màn hình chính là một liên kết #tên, nên nút Quay lại của trình duyệt dùng được
+export const routes = {
+  quet: ['viewScan', 'Quét A4'],
+  cccd: ['viewCard', 'CCCD 2 mặt', 'Chụp hoặc chọn ảnh hai mặt thẻ, app ghép vào một trang A4 đúng kích thước thật để in.'],
+  timchu: ['viewFind', 'PDF tìm được chữ', 'Thêm lớp chữ ẩn lên bản scan để tìm kiếm và chép được. Hình trang giữ nguyên.'],
+  gop: ['viewTools', 'Gộp file', 'Chọn nhiều PDF hoặc ảnh, sắp thứ tự trang rồi gộp thành một PDF.'],
+  tach: ['viewTools', 'Tách file', 'Chọn PDF, nhập khoảng trang, mỗi khoảng thành một file.'],
+  trang: ['viewTools', 'Sắp xếp trang', 'Đổi thứ tự, xoay, xóa từng trang rồi xuất ra file mới.'],
+  so: ['viewTools', 'Đánh số, đóng dấu', 'Thêm số trang và dấu chữ như BẢN SAO vào mọi trang.'],
+  anh: ['viewTools', 'Ảnh sang PDF', 'Chọn ảnh, mỗi ảnh thành một trang A4.'],
+  dien: ['viewFill', 'Điền chữ, chữ ký', 'Đặt chữ, ngày tháng, dấu tích hoặc ảnh chữ ký của cậu lên trang.'],
+  nen: ['viewShrink', 'Nén PDF', 'Giảm dung lượng để gửi thư. Hiệu quả nhất với file scan.'],
+  doi: ['viewConvert', 'Chuyển đổi PDF', 'Chuyển PDF sang Word, Excel hoặc ảnh.'],
+};
+function show() {
+  const [id, title, help] = routes[location.hash.slice(1)] ?? ['home', 'Quét A4'];
+  document.querySelectorAll('main').forEach((m) => { m.hidden = m.id !== id; });
+  $('bar').hidden = id !== 'viewScan'; $('back').hidden = id === 'home';
+  $('title').textContent = title;
+  const h = $(id).querySelector('.help'); if (h) h.textContent = help;
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', show);
+show();

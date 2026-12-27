@@ -2,7 +2,8 @@
 // Thư viện: lấy trong lib/ nếu có, không có thì tải đúng phiên bản từ kho npm (jsDelivr).
 // Đổi phiên bản thư viện thì đổi cả tên LIB.
 const LIB = 'lib-1', APP = 'app', CDN = 'https://cdn.jsdelivr.net/npm/';
-const app = ['./', 'app.js', 'tools.js', 'image.js', 'util.js', 'style.css', 'tools.css', 'manifest.webmanifest', 'icon.svg'];
+const app = ['./', 'app.js', 'ui.js', 'image.js', 'crop.js', 'ocr.js', 'util.js', 'pdfkit.js', 'table.js', 'convert.js', 'tools.js', 'fill.js', 'card.js',
+  'style.css', 'tools.css', 'manifest.webmanifest', 'icon.svg'];
 const from = {
   'opencv.js': '@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
   'pdf-lib.esm.min.js': 'pdf-lib@1.17.1/dist/pdf-lib.esm.min.js',

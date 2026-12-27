@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Quét A4</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Quét văn bản A4 bằng camera, giữ màu dấu đỏ, xuất PDF và Word. Xử lý ngay trên máy.">
+<meta name="description" content="Quét văn bản A4, gộp, tách, nén, chuyển đổi PDF. Xử lý ngay trên máy.">
 <meta name="theme-color" content="#0f4fa8">
 <meta name="apple-mobile-web-app-title" content="Quét A4">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -17,15 +17,41 @@
 </head>
 <body>
 <header>
-  <h1>Quét A4</h1>
-  <nav role="tablist">
-    <button role="tab" id="tabScan" aria-selected="true">Trang quét</button>
-    <button role="tab" id="tabPdf" aria-selected="false">Gộp, tách PDF</button>
-    <button role="tab" id="tabTools" aria-selected="false">Hộp PDF</button>
-  </nav>
+  <a id="back" href="#" aria-label="Về màn hình chính" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <h1 id="title">Quét A4</h1>
 </header>
 
-<main id="viewScan">
+<main id="home">
+  <a class="hero" href="#quet">
+    <svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V6h10M48 6h10v10M6 48v10h10M58 48v10H48"/><rect x="17" y="11" width="30" height="42" rx="2" fill="#fff"/><path d="M23 20h18M23 27h18M23 34h12" stroke="#0f4fa8"/><circle cx="38" cy="43" r="5" stroke="#c81e28"/></svg>
+    <div><b>Quét văn bản</b><span>Tự chụp, nắn thẳng, làm trắng nền, giữ dấu đỏ</span></div>
+  </a>
+
+  <h2>Giấy tờ</h2>
+  <div class="tiles">
+    <a href="#cccd"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="sheet" x="4" y="6" width="32" height="20" rx="3"/><rect class="sheet" x="12" y="21" width="32" height="20" rx="3"/><circle class="rd" cx="21" cy="29" r="3.4"/><path class="ln" d="M30 28h8M30 34h8"/></svg><b>CCCD 2 mặt</b><span>Hai mặt trên một trang A4</span></a>
+    <a href="#anh"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="sheet" x="8" y="5" width="32" height="38" rx="3"/><circle class="rd" cx="18" cy="16" r="3.2"/><path class="ln" d="M9 34l9-9 7 7 5-5 9 9"/></svg><b>Ảnh sang PDF</b><span>Mỗi ảnh một trang A4</span></a>
+    <a href="#timchu"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="sheet" d="M8 5h22l8 8v30H8z"/><path class="ln" d="M14 16h12M14 23h8"/><circle class="rd" cx="29" cy="29" r="6.5"/><path class="rd" d="M34 34l6 6"/></svg><b>PDF tìm được chữ</b><span>Tìm, chép chữ trong bản scan</span></a>
+    <a href="#dien"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="sheet" d="M8 5h22l8 8v30H8z"/><path class="ln" d="M14 16h12M14 23h18"/><path class="rd" d="M14 36c4-8 6-5 5-1s4 1 6-1 3 2 7-1"/></svg><b>Điền chữ, chữ ký</b><span>Đặt chữ, ngày, chữ ký lên trang</span></a>
+  </div>
+
+  <h2>Trang PDF</h2>
+  <div class="tiles">
+    <a href="#gop"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="sheet" x="4" y="5" width="17" height="23" rx="2"/><rect class="sheet" x="27" y="5" width="17" height="23" rx="2"/><path class="rd" d="M12 34c0 6 12 2 12 9M36 34c0 6-12 2-12 9M19 39l5 5 5-5"/></svg><b>Gộp file</b><span>Nhiều PDF, ảnh thành một</span></a>
+    <a href="#tach"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="sheet" d="M8 21V5h32v16M8 27v16h32V27"/><path class="rd" d="M4 24h5M15 24h5M27 24h5M39 24h5"/><path class="ln" d="M15 12h18M15 36h18"/></svg><b>Tách file</b><span>Mỗi khoảng trang một file</span></a>
+    <a href="#trang"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="sheet" x="5" y="5" width="16" height="16" rx="2"/><rect class="sheet" x="27" y="27" width="16" height="16" rx="2"/><path class="rd" d="M28 10h9v9M33 15l4 4 4-4M20 38h-9v-9M7 33l4-4 4 4"/></svg><b>Sắp xếp trang</b><span>Đổi thứ tự, xoay, xóa</span></a>
+    <a href="#so"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="sheet" d="M8 5h22l8 8v30H8z"/><path class="ln" d="M14 14h9M20 37h6"/><rect class="rd" x="14" y="21" width="18" height="9" rx="1.5"/></svg><b>Đánh số, đóng dấu</b><span>Số trang, dấu BẢN SAO</span></a>
+  </div>
+
+  <h2>Dung lượng, định dạng</h2>
+  <div class="tiles">
+    <a href="#nen"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="sheet" x="9" y="17" width="30" height="14" rx="2"/><path class="ln" d="M15 24h18"/><path class="rd" d="M24 3v9M20 8l4 4 4-4M24 45v-9M20 40l4-4 4 4"/></svg><b>Nén PDF</b><span>Nhẹ bớt để gửi thư</span></a>
+    <a href="#doi"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="sheet" x="4" y="5" width="19" height="25" rx="2"/><rect class="sheet" x="25" y="18" width="19" height="25" rx="2"/><path class="ln" d="M25 26h19M25 34h19M34.500 18v25"/><path class="rd" d="M29 8h9v6M6 41h9v-6"/></svg><b>Chuyển đổi PDF</b><span>Sang Word, Excel, ảnh</span></a>
+  </div>
+  <p class="privacy">Mọi việc chạy ngay trên máy của cậu, tài liệu không được gửi đi đâu.</p>
+</main>
+
+<main id="viewScan" hidden>
   <section id="empty">
     <img src="icon.svg" alt="" width="96" height="96">
     <h2>Đưa camera vào tờ A4, app tự chụp khi máy giữ yên</h2>
@@ -35,44 +61,24 @@
   <ol id="grid"></ol>
 </main>
 
-<main id="viewPdf" hidden>
+<main id="viewTools" class="work" hidden>
   <section class="card">
-    <h2>Gộp file</h2>
-    <p>Chọn nhiều PDF hoặc ảnh, sắp thứ tự rồi gộp thành một PDF.</p>
-    <ol id="mergeList"></ol>
-    <div class="row"><label class="btn">Thêm file<input type="file" id="mergeIn" accept="application/pdf,image/*" multiple></label>
-    <button class="btn main" id="mergeGo" disabled>Gộp PDF</button></div>
-  </section>
-  <section class="card">
-    <h2>Tách trang</h2>
-    <p id="splitInfo">Chọn một PDF để tách.</p>
-    <label class="btn">Chọn PDF<input type="file" id="splitIn" accept="application/pdf"></label>
-    <label class="field" for="ranges">Trang cần tách, mỗi khoảng thành một file</label>
-    <input id="ranges" placeholder="1-3, 5" autocomplete="off" disabled>
-    <button class="btn main" id="splitGo" disabled>Tách file</button>
-  </section>
-</main>
-
-<main id="viewTools" hidden>
-  <section class="card">
-    <h2>Hộp PDF</h2>
-    <p>Sắp xếp, xoay, xóa trang, đánh số, đóng dấu chữ rồi xuất ra file mới. File gốc giữ nguyên.</p>
-    <label class="btn">Chọn PDF (nhiều file được)<input type="file" id="tIn" accept="application/pdf" multiple></label>
-    <p id="tMsg" role="status"></p>
-    <p id="tWarn" role="alert"></p>
+    <p class="help"></p>
+    <label class="btn">Chọn PDF, ảnh (nhiều file được)<input type="file" id="tIn" accept="application/pdf,image/*" multiple></label>
+    <p id="tMsg" class="msg" role="status"></p>
+    <p id="tWarn" class="msg" role="alert"></p>
   </section>
   <div id="tWork" hidden>
-    <details class="card"><summary>Đánh số trang</summary>
-      <label class="f">Bật đánh số<input type="checkbox" id="tnOn"></label>
-      <label class="f">Vị trí<select id="tnPos"><option value="tc">Giữa, phía trên</option><option value="bc">Giữa, phía dưới</option><option value="br">Phải, phía dưới</option></select></label>
-      <label class="f">Kiểu<select id="tnFmt"><option value="num">1, 2, 3</option><option value="full">Trang 1/5</option></select></label>
+    <details class="card" id="tOpts"><summary>Đánh số trang, đóng dấu chữ</summary>
+      <label class="f">Đánh số trang<input type="checkbox" id="tnOn"></label>
+      <label class="f">Vị trí số<select id="tnPos"><option value="tc">Giữa, phía trên</option><option value="bc">Giữa, phía dưới</option><option value="br">Phải, phía dưới</option></select></label>
+      <label class="f">Kiểu số<select id="tnFmt"><option value="num">1, 2, 3</option><option value="full">Trang 1/5</option></select></label>
       <label class="f">Bắt đầu từ số<input type="number" id="tnStart" min="1" value="1" inputmode="numeric"></label>
       <label class="f">Không hiện ở trang đầu<input type="checkbox" id="tnSkip" checked></label>
-    </details>
-    <details class="card"><summary>Đóng dấu chữ</summary>
-      <label class="f">Bật dấu chữ<input type="checkbox" id="tsOn"></label>
+      <hr>
+      <label class="f">Đóng dấu chữ<input type="checkbox" id="tsOn"></label>
       <label class="f">Nội dung<input id="tsText" value="BẢN SAO" maxlength="40" autocomplete="off"></label>
-      <label class="f">Kiểu<select id="tsPos"><option value="corner">Khung góc phải trên</option><option value="cross">Chữ chéo, mờ</option></select></label>
+      <label class="f">Kiểu dấu<select id="tsPos"><option value="corner">Khung góc phải trên</option><option value="cross">Chữ chéo, mờ</option></select></label>
       <label class="f">Màu<select id="tsColor"><option value="#c81e28">Đỏ</option><option value="#0f4fa8">Xanh</option><option value="#666666">Xám</option></select></label>
     </details>
     <div id="tActs"><button class="btn" id="tAll">Chọn hết</button><button class="btn" id="tNone">Bỏ chọn</button><button class="btn" id="tRot">Xoay</button><button class="btn" id="tDel">Xóa</button><button class="btn" id="tUndo">Hoàn tác</button><button class="btn" id="tClear">Làm lại</button><span id="tCount"></span></div>
@@ -86,10 +92,84 @@
   </div>
 </main>
 
-<footer id="bar">
+<main id="viewShrink" class="work" hidden>
+  <section class="card">
+    <p class="help"></p>
+    <label class="btn">Chọn PDF<input type="file" id="nIn" accept="application/pdf"></label>
+    <p id="nInfo" class="msg" role="status"></p>
+    <fieldset class="pick" aria-label="Mức nén">
+      <label><input type="radio" name="nLevel" value="nhe">Nhẹ<small>Rõ nét, để in</small></label>
+      <label><input type="radio" name="nLevel" value="vua" checked>Vừa<small>Gửi thư, xem trên máy</small></label>
+      <label><input type="radio" name="nLevel" value="manh">Mạnh<small>Nhẹ nhất, chữ nhỏ hơi mờ</small></label>
+    </fieldset>
+    <button class="btn main" id="nGo" disabled>Nén file</button>
+    <p id="nMsg" class="msg" role="status"></p>
+  </section>
+</main>
+
+<main id="viewConvert" class="work" hidden>
+  <section class="card">
+    <p class="help"></p>
+    <label class="btn">Chọn PDF<input type="file" id="dIn" accept="application/pdf"></label>
+    <p id="dInfo" class="msg" role="status"></p>
+    <fieldset class="pick" aria-label="Định dạng cần chuyển">
+      <label><input type="radio" name="dTo" value="docx" checked>Word<small>Lấy chữ, cả bản scan</small></label>
+      <label><input type="radio" name="dTo" value="xlsx">Excel<small>Bảng kê, sao kê từ phần mềm</small></label>
+      <label><input type="radio" name="dTo" value="jpg">Ảnh JPG<small>Mỗi trang một ảnh</small></label>
+      <label><input type="radio" name="dTo" value="png">Ảnh PNG<small>Nét hơn, nặng hơn</small></label>
+    </fieldset>
+    <button class="btn main" id="dGo" disabled>Chuyển đổi</button>
+    <p id="dMsg" class="msg" role="status"></p>
+  </section>
+</main>
+
+<main id="viewFind" class="work" hidden>
+  <section class="card">
+    <p class="help"></p>
+    <label class="btn">Chọn PDF scan hoặc ảnh<input type="file" id="oIn" accept="application/pdf,image/*"></label>
+    <p id="oInfo" class="msg" role="status"></p>
+    <label class="f">Ngôn ngữ<select id="oLang"><option value="vie">Tiếng Việt</option><option value="eng">Tiếng Anh</option></select></label>
+    <button class="btn main" id="oGo" disabled>Thêm lớp chữ</button>
+    <p id="oMsg" class="msg" role="status"></p>
+  </section>
+</main>
+
+<main id="viewFill" class="work" hidden>
+  <section class="card">
+    <p class="help"></p>
+    <label class="btn">Chọn PDF hoặc ảnh<input type="file" id="fIn" accept="application/pdf,image/*"></label>
+    <p id="fInfo" class="msg" role="status"></p>
+  </section>
+  <div id="fWork" hidden>
+    <div class="bar2"><button class="btn" id="fAddText">Thêm chữ</button><button class="btn" id="fAddDate">Ngày hôm nay</button><button class="btn" id="fAddTick">Dấu ✓</button><label class="btn">Ảnh chữ ký<input type="file" id="fSign" accept="image/*"></label></div>
+    <p class="privacy" style="margin:0!important">Kéo để đặt vị trí. Ảnh chữ ký chỉ là hình, không thay cho ký số.</p>
+    <div id="fPager"><button class="btn" id="fPrev">Trang trước</button><span id="fNo"></span><button class="btn" id="fNext">Trang sau</button></div>
+    <div id="fStage"><div id="fPage"></div><div id="fItems"></div></div>
+    <section class="card" id="fEdit" hidden>
+      <label class="f" id="fTextRow">Nội dung<input id="fText" maxlength="200" autocomplete="off"></label>
+      <label class="f" id="fColorRow">Màu<select id="fColor"><option value="#111111">Đen</option><option value="#1238a0">Xanh mực</option><option value="#c81e28">Đỏ</option></select></label>
+      <label class="slider">Cỡ<input type="range" id="fSize"></label>
+      <button class="btn" id="fDel">Xóa mục này</button>
+    </section>
+    <button class="btn main" id="fGo">Xuất PDF</button>
+    <p id="fMsg" class="msg" role="status"></p>
+  </div>
+</main>
+
+<main id="viewCard" class="work" hidden>
+  <section class="card"><p class="help"></p><p>Cậu đặt thẻ trên nền tối màu, chụp đủ bốn góc.</p></section>
+  <div class="sides">
+    <section class="card"><strong>Mặt trước</strong><div class="slot" id="cFImg">Chưa có ảnh</div><label class="btn">Chụp, chọn ảnh<input type="file" id="cF" accept="image/*"></label><div class="row"><button class="btn" id="cFFix" disabled>Chỉnh góc</button><button class="btn" id="cFRot" disabled>Xoay ngược</button></div></section>
+    <section class="card"><strong>Mặt sau</strong><div class="slot" id="cBImg">Chưa có ảnh</div><label class="btn">Chụp, chọn ảnh<input type="file" id="cB" accept="image/*"></label><div class="row"><button class="btn" id="cBFix" disabled>Chỉnh góc</button><button class="btn" id="cBRot" disabled>Xoay ngược</button></div></section>
+  </div>
+  <button class="btn main" id="cGo" disabled>Ghép vào A4</button>
+  <p id="cMsg" class="msg" role="status"></p>
+</main>
+
+<footer id="bar" hidden>
   <div class="row"><label class="btn">Chọn ảnh, PDF<input type="file" id="imgIn" accept="image/*,application/pdf" multiple disabled></label>
   <button class="btn main" id="openCam" disabled>Mở camera</button></div>
-  <div class="row" id="exports" hidden><button class="btn" id="toWord">Xuất Word</button><button class="btn" id="toPdf">Lưu PDF</button></div>
+  <div class="row" id="exports" hidden><button class="btn" id="toWord">Xuất Word</button><button class="btn" id="toFind">PDF có chữ</button><button class="btn" id="toPdf">Lưu PDF</button></div>
 </footer>
 
 <div id="camera" class="full dark" hidden>
@@ -135,5 +215,7 @@
 
 <script type="module" src="app.js"></script>
 <script type="module" src="tools.js"></script>
+<script type="module" src="fill.js"></script>
+<script type="module" src="card.js"></script>
 </body>
 </html>
