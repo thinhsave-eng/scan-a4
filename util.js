@@ -14,7 +14,7 @@ export function defaultName(d = new Date()) {
 // "1-3, 5" -> [[1,3],[5,5]]; sai thì ném lỗi có lời giải thích
 export function parseRanges(text, total) {
   const parts = text.split(/[,;]/).map((s) => s.trim()).filter(Boolean);
-  if (!parts.length) throw new Error('Cậu nhập khoảng trang cần tách, ví dụ 1-3, 5');
+  if (!parts.length) throw new Error('Nhập khoảng trang cần tách, ví dụ 1-3, 5');
   return parts.map((p) => {
     const m = p.match(/^(\d+)(?:\s*[-–]\s*(\d+))?$/);
     if (!m) throw new Error(`"${p}" không đúng dạng. Ví dụ đúng: 1-3, 5`);

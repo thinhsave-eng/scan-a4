@@ -75,18 +75,18 @@ on('imgIn', async (e) => {
     }
   } finally { importing = false; drawGrid(); }
   if (bad.length) { toast(bad.join('. ')); return; }
-  if (missed) toast(`${missed} ảnh chưa nhận ra mép giấy. Cậu mở trang đó, bấm Chỉnh góc nhé`);
+  if (missed) toast(`${missed} ảnh chưa nhận ra mép giấy. Mở trang đó, bấm Chỉnh góc`);
 }, 'change');
 
 /* ---------- Camera ---------- */
 let stream, timer, autoOn = true, retake = null, lastSig = null, steady = null, saving = false;
 const video = $('video');
 async function startStream() {
-  if (!navigator.mediaDevices?.getUserMedia) throw new Error('Trình duyệt này không mở được camera. Cậu dùng Safari hoặc bấm Chọn ảnh, PDF nhé');
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error('Trình duyệt này không mở được camera. Dùng Safari hoặc bấm Chọn ảnh, PDF');
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
   } catch (e) {
-    throw new Error(e.name === 'NotAllowedError' ? 'Camera đang bị chặn. Cậu cho phép camera với trang này trong cài đặt Safari nhé' : 'Không mở được camera. Cậu dùng nút Chọn ảnh, PDF nhé');
+    throw new Error(e.name === 'NotAllowedError' ? 'Camera đang bị chặn. Cho phép camera với trang này trong cài đặt Safari' : 'Không mở được camera. Dùng nút Chọn ảnh, PDF');
   }
   video.srcObject = stream;
   await video.play();
@@ -130,7 +130,7 @@ function look() {
   if (!autoOn) { hint.textContent = 'Đã thấy tờ giấy, bấm nút để chụp'; return; }
   if (now - steady.since < 900) return;
   const sig = signature(c, quad);
-  if (lastSig && similarity(sig, lastSig) > SAME) { hint.textContent = 'Đã chụp trang này, cậu đổi trang khác nhé'; return; }
+  if (lastSig && similarity(sig, lastSig) > SAME) { hint.textContent = 'Đã chụp trang này. Đổi trang khác'; return; }
   lastSig = sig;
   shoot(quad.map((p) => ({ x: p.x * video.videoWidth / c.width, y: p.y * video.videoHeight / c.height })));
 }
@@ -154,7 +154,7 @@ async function shoot(seen = null) { // seen: 4 góc vừa thấy, dùng khi ản
     const done = addPage(c, quad, retake);
     if (retake) { closeCamera(); await done; return; }
     await done;
-    $('hint').textContent = quad ? `Đã chụp trang ${pages.length}` : 'Đã chụp, nhưng chưa rõ mép giấy. Cậu chỉnh góc sau nhé';
+    $('hint').textContent = quad ? `Đã chụp trang ${pages.length}` : 'Đã chụp, nhưng chưa rõ mép giấy, cần chỉnh góc sau';
   } catch (e) { console.error(e); toast(e.message); } finally { saving = false; }
 }
 on('openCam', () => openCamera());
@@ -228,10 +228,10 @@ on('toWord', async () => {
       l.textContent = `Trang ${now}, độ tin cậy ${Math.round(data.confidence)}%`; low ||= data.confidence < 80;
       $('ocPages').append(l, t);
     }
-    msg.textContent = low ? 'Có trang đọc chưa chắc. Cậu đối chiếu kỹ với bản gốc trước khi lưu.' : 'Cậu đối chiếu lại số tiền, ngày tháng, mã số trước khi lưu.';
+    msg.textContent = low ? 'Có trang đọc chưa chắc. Đối chiếu kỹ với bản gốc trước khi lưu.' : 'Đối chiếu lại số tiền, ngày tháng, mã số trước khi lưu.';
     $('ocSave').disabled = false;
   } catch (e) {
-    console.error(e); if (run === ocrRun) msg.textContent = 'Chưa nhận diện được chữ. Cậu kiểm tra mạng (lần đầu cần tải dữ liệu) rồi thử lại nhé.';
+    console.error(e); if (run === ocrRun) msg.textContent = 'Chưa nhận diện được chữ. Kiểm tra mạng (lần đầu cần tải dữ liệu) rồi thử lại.';
   } finally { await worker?.terminate(); }
 });
 on('lang', () => $('toWord').click(), 'change');
@@ -266,4 +266,4 @@ const OFFLINE = ['pdf-lib.esm.min.js', 'fflate.js', 'tesseract.esm.min.js', 'wor
     for (const f of OFFLINE) if (!(await fetch('lib/' + f)).ok) throw new Error(f);
     msg.textContent = 'Đã tải đủ, dùng được cả khi mất mạng.';
   } catch (e) { console.error(e); msg.textContent = 'Chưa tải đủ dữ liệu để dùng khi mất mạng. Lần mở sau app sẽ tải tiếp.'; }
-})().catch((e) => { console.error(e); $('load').textContent = 'Chưa tải được bộ xử lý ảnh. Cậu kiểm tra mạng, mở bằng cửa sổ Safari thường (không phải Riêng tư) rồi thử lại nhé.'; });
+})().catch((e) => { console.error(e); $('load').textContent = 'Chưa tải được bộ xử lý ảnh. Kiểm tra mạng, mở bằng cửa sổ Safari thường (không phải Riêng tư) rồi thử lại.'; });

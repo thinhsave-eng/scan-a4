@@ -44,6 +44,6 @@ const close = (q) => { const { done } = crop; crop = null; $('crop').hidden = tr
 on('crCancel', () => close(null));
 on('crOk', () => {
   const q = crop.q, turn = q.map((p, i) => { const a = q[(i + 1) % 4], b = q[(i + 2) % 4]; return (a.x - p.x) * (b.y - a.y) - (a.y - p.y) * (b.x - a.x); });
-  if (turn.some((t) => t <= 0)) throw new Error('4 góc đang bị chéo nhau, cậu kéo lại giúp tớ nhé');
+  if (turn.some((t) => t <= 0)) throw new Error('Bốn góc đang bị chéo nhau, cần kéo lại');
   close(q);
 });
