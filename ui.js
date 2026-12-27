@@ -78,6 +78,22 @@ on('saveGo', async () => {
 export const unsaved = new Set();
 addEventListener('beforeunload', (e) => { if (unsaved.size) e.preventDefault(); });
 
+/* ---------- Kéo thả file ---------- */
+// Thả ở đâu trong màn hình cũng được; thiếu đoạn này trình duyệt sẽ rời trang để mở file. viewTools tự nhận file trong tools.js
+const hasFiles = (e) => e.dataTransfer?.types.includes('Files');
+addEventListener('dragover', (e) => { if (hasFiles(e)) { e.preventDefault(); document.body.classList.add('dragging'); } });
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('dragging'); });
+addEventListener('drop', (e) => {
+  document.body.classList.remove('dragging');
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  const view = document.querySelector('main:not([hidden])'), all = 'input[type=file]';
+  if (view.id === 'viewTools') return;
+  const input = e.target.closest('label.btn, .card')?.querySelector(all) ?? (view.id === 'viewScan' ? $('imgIn') : view.querySelector(all));
+  if (!input || input.disabled) return;
+  input.files = e.dataTransfer.files; input.dispatchEvent(new Event('change'));
+});
+
 /* ---------- Chuyển màn hình ---------- */
 // Mỗi ô ở màn hình chính là một liên kết #tên, nên nút Quay lại của trình duyệt dùng được
 export const routes = {
