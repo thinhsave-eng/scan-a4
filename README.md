@@ -5,6 +5,7 @@ App web quét văn bản A4 bằng camera điện thoại. Mọi xử lý chạy
 - Tự chụp khi thấy tờ A4 nằm yên, hoặc bấm chụp; nắn thẳng về khổ A4
 - Làm trắng nền, giữ màu dấu đỏ và chữ ký; có chế độ đen trắng, ảnh gốc
 - Mở ảnh và PDF có sẵn; xoay, xóa, sắp xếp trang; gộp, tách PDF
+- Hộp PDF: sắp xếp, xoay, xóa từng trang, đánh số trang, đóng dấu chữ, tách nhiều file
 - Nhận diện chữ tiếng Việt, tiếng Anh, sửa rồi xuất Word
 - Đặt tên file trước khi lưu; dùng được khi không có mạng sau lần tải đầu
 
@@ -21,6 +22,7 @@ Chạy trên máy tính: `python -m http.server` trong thư mục này rồi m�
 ## Cấu trúc
 
 - `app.js`: giao diện, camera, PDF, Word
+- `tools.js`, `tools.css`: thẻ Hộp PDF
 - `image.js`: tìm mép giấy, nắn thẳng, làm sạch nền
 - `util.js`: tên file, khoảng trang, tạo Word; kiểm tra bằng `node test.mjs`
 - `sw.js`: lưu app, thư viện trên máy để chạy ngoại tuyến; ghi phiên bản thư viện
