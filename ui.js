@@ -81,7 +81,7 @@ addEventListener('beforeunload', (e) => { if (unsaved.size) e.preventDefault(); 
 /* ---------- Chuyển màn hình ---------- */
 // Mỗi ô ở màn hình chính là một liên kết #tên, nên nút Quay lại của trình duyệt dùng được
 export const routes = {
-  quet: ['viewScan', 'Quét A4'],
+  quet: ['viewScan', 'Quét văn bản'],
   cccd: ['viewCard', 'CCCD 2 mặt', 'Chụp hoặc chọn ảnh hai mặt thẻ, app ghép vào một trang A4 đúng kích thước thật để in.'],
   timchu: ['viewFind', 'PDF tìm được chữ', 'Thêm lớp chữ ẩn lên bản scan để tìm kiếm và chép được. Hình trang giữ nguyên.'],
   gop: ['viewTools', 'Gộp file', 'Chọn nhiều PDF hoặc ảnh, sắp thứ tự trang rồi gộp thành một PDF.'],
@@ -94,7 +94,7 @@ export const routes = {
   doi: ['viewConvert', 'Chuyển đổi PDF', 'Chuyển PDF sang Word, Excel hoặc ảnh.'],
 };
 function show() {
-  const [id, title, help] = routes[location.hash.slice(1)] ?? ['home', 'Quét A4'];
+  const [id, title, help] = routes[location.hash.slice(1)] ?? ['home', 'PDF KIT'];
   document.querySelectorAll('main').forEach((m) => { m.hidden = m.id !== id; });
   $('bar').hidden = id !== 'viewScan'; $('back').hidden = id === 'home';
   $('title').textContent = title;

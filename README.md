@@ -1,6 +1,6 @@
-# Quét A4
+# PDF KIT
 
-App web quét văn bản A4 bằng camera điện thoại. Mọi xử lý chạy ngay trên máy, không gửi tài liệu đi đâu.
+App web quét văn bản và xử lý PDF trên điện thoại, máy tính. Mọi xử lý chạy ngay trên máy, không gửi tài liệu đi đâu.
 
 - Tự chụp khi thấy tờ A4 nằm yên, hoặc bấm chụp; nắn thẳng về khổ A4
 - Làm trắng nền, giữ màu dấu đỏ và chữ ký; có chế độ đen trắng, ảnh gốc
