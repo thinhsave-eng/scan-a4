@@ -25,6 +25,9 @@ header{display:flex;align-items:center;gap:4px;padding:calc(8px + env(safe-area-
 .hero{grid-column:span 2;padding:10px 34px;gap:28px}.hero svg{width:clamp(80px,12vh,112px);height:clamp(80px,12vh,112px)}.hero b{font-size:27px}
 .drop{min-height:230px;border-style:dashed;background:#f5f9ff;font-size:18px}.drop span{display:block}
 .card:has(.msg:not(:empty)) .drop{min-height:64px;font-size:16px}}
+/* Máy tính: thu nhỏ màn hình chính cho thoáng, bằng cỡ khi trình duyệt để 80% */
+@media(min-width:900px){header,#home{zoom:.9}}
+@media(min-width:1500px){header,#home{zoom:.8}}
 /* Điện thoại: mỗi nhóm một thẻ trắng, 4 biểu tượng một hàng; nhóm đầu có ô quét lớn và 2 ô ngang */
 @media(max-width:599px){#home{padding:4px 16px 24px}#home h2{font-size:15px;color:var(--ink);margin:20px 4px 8px}
 .tiles{grid-template-columns:repeat(4,1fr);gap:0;background:#fff;border-radius:18px;padding:8px 4px}
