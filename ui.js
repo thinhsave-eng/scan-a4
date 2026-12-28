@@ -45,12 +45,15 @@ export const fullQuad = (c) => [{ x: 0, y: 0 }, { x: c.width, y: 0 }, { x: c.wid
 let toSave = [];
 export function askSave(files) {
   toSave = files;
+  const pdf = files.length === 1 && files[0].ext === 'pdf', want = printNext; printNext = false;
+  if (want && pdf) { printPdf(files[0].data); return; }
   $('names').replaceChildren(...files.map((f) => {
     const l = document.createElement('label'), i = document.createElement('input');
     i.value = f.name; i.autocomplete = 'off'; i.setAttribute('aria-label', 'Tên file'); i.enterKeyHint = 'done';
     f.input = i; l.append(i, '.' + f.ext); return l;
   }));
-  $('saveMsg').textContent = '';
+  $('savePrint').hidden = !pdf;
+  $('saveMsg').textContent = want ? 'Chỉ in được khi xuất thành một file PDF' : pdf && matchMedia('(pointer:coarse)').matches ? 'Để in: bấm Lưu, rồi chọn In trong bảng chia sẻ' : '';
   $('save').showModal();
 }
 $('save').querySelector('form').addEventListener('submit', (e) => { if (e.submitter?.value !== 'cancel') { e.preventDefault(); $('saveGo').click(); } });
@@ -72,6 +75,24 @@ on('saveGo', async () => {
     await new Promise((r) => setTimeout(r, 300));
   }
   $('saveMsg').textContent = 'Đã gửi file vào mục Tải về';
+});
+
+/* ---------- In ---------- */
+// Nút data-print="id" chạy đúng việc của nút xuất đó, xong thì in thay vì hỏi lưu. Điện thoại in qua bảng chia sẻ nên ẩn các nút này
+let printNext = false;
+function printPdf(data) {
+  document.querySelector('iframe')?.remove();
+  const f = document.createElement('iframe'), url = URL.createObjectURL(new Blob([data], { type: PDF }));
+  f.title = 'Bản in'; f.className = 'printer'; f.src = url;
+  f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { console.error(e); window.open(url); } };
+  document.body.append(f);
+}
+on('savePrint', () => printPdf(toSave[0].data));
+document.addEventListener('click', () => { printNext = false; }, true);
+document.querySelectorAll('[data-print]').forEach((b) => {
+  const go = $(b.dataset.print), sync = () => { b.disabled = go.disabled; };
+  new MutationObserver(sync).observe(go, { attributeFilter: ['disabled'] }); sync();
+  b.addEventListener('click', () => { go.click(); printNext = true; });
 });
 
 // Việc đang dở của từng công cụ, để nhắc trước khi đóng trang
