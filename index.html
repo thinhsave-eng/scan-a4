@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0f4fa8">
 <meta name="apple-mobile-web-app-title" content="PDF KIT">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval' blob:; worker-src 'self' blob:; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; connect-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval' blob:; worker-src 'self' blob:; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; connect-src 'self' data: blob:; frame-src blob:">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="icon" href="icon.svg">
@@ -86,6 +86,7 @@
     <select id="tMode" aria-label="Cách xuất"><option value="one">Gộp thành 1 file</option><option value="sel">Các trang đã chọn</option><option value="each">Mỗi trang 1 file</option><option value="range">Tách theo khoảng</option></select>
     <input id="tRange" placeholder="1-3, 4-6" aria-label="Khoảng trang, mỗi khoảng thành một file" autocomplete="off" hidden>
     <input id="tName" value="Tai_lieu" aria-label="Tên file" autocomplete="off">
+    <button class="btn print" data-print="tGo" disabled>In</button>
     <button class="btn main" id="tGo">Xuất PDF</button>
   </div>
 </main>
@@ -149,7 +150,7 @@
       <label class="slider">Cỡ<input type="range" id="fSize"></label>
       <button class="btn" id="fDel">Xóa mục này</button>
     </section>
-    <button class="btn main" id="fGo">Xuất PDF</button>
+    <div class="row"><button class="btn print" data-print="fGo" disabled>In</button><button class="btn main" id="fGo">Xuất PDF</button></div>
     <p id="fMsg" class="msg" role="status"></p>
   </div>
 </main>
@@ -160,14 +161,14 @@
     <section class="card"><strong>Mặt trước</strong><div class="slot" id="cFImg">Chưa có ảnh</div><label class="btn">Chụp, chọn ảnh<input type="file" id="cF" accept="image/*"></label><div class="row"><button class="btn" id="cFFix" disabled>Chỉnh góc</button><button class="btn" id="cFRot" disabled>Xoay ngược</button></div></section>
     <section class="card"><strong>Mặt sau</strong><div class="slot" id="cBImg">Chưa có ảnh</div><label class="btn">Chụp, chọn ảnh<input type="file" id="cB" accept="image/*"></label><div class="row"><button class="btn" id="cBFix" disabled>Chỉnh góc</button><button class="btn" id="cBRot" disabled>Xoay ngược</button></div></section>
   </div>
-  <button class="btn main" id="cGo" disabled>Ghép vào A4</button>
+  <div class="row"><button class="btn print" data-print="cGo" disabled>In</button><button class="btn main" id="cGo" disabled>Ghép vào A4</button></div>
   <p id="cMsg" class="msg" role="status"></p>
 </main>
 
 <footer id="bar" hidden>
   <div class="row"><label class="btn">Chọn ảnh, PDF<input type="file" id="imgIn" accept="image/*,application/pdf" multiple disabled></label>
   <button class="btn main" id="openCam" disabled>Mở camera</button></div>
-  <div class="row" id="exports" hidden><button class="btn" id="toWord">Xuất Word</button><button class="btn" id="toFind">PDF có chữ</button><button class="btn" id="toPdf">Lưu PDF</button></div>
+  <div class="row" id="exports" hidden><button class="btn" id="toWord">Xuất Word</button><button class="btn" id="toFind">PDF có chữ</button><button class="btn" id="toPdf">Lưu PDF</button><button class="btn print" data-print="toPdf" disabled>In</button></div>
 </footer>
 
 <div id="camera" class="full dark" hidden>
@@ -206,7 +207,7 @@
     <h2>Đặt tên file</h2>
     <div id="names"></div>
     <p id="saveMsg" role="status"></p>
-    <div class="row"><button class="btn" value="cancel" formnovalidate>Đóng</button><button class="btn main" id="saveGo" type="button">Lưu</button></div>
+    <div class="row"><button class="btn" value="cancel" formnovalidate>Đóng</button><button class="btn print" id="savePrint" type="button">In</button><button class="btn main" id="saveGo" type="button">Lưu</button></div>
   </form>
 </dialog>
 <div id="toast" role="alert" hidden></div>

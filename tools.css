@@ -42,6 +42,8 @@ header{display:flex;align-items:center;gap:4px;padding:calc(8px + env(safe-area-
 .drop{min-height:112px;border-style:dashed;background:#f5f9ff;font-size:17px}.card:has(.msg:not(:empty)) .drop{min-height:48px;font-size:16px}
 #tActs{display:grid!important;grid-template-columns:repeat(3,1fr)}#tCount{grid-column:1/-1;font-size:14px;color:var(--mute)}
 #exports .btn{padding:8px 4px;font-size:15px;white-space:nowrap}}
+.printer{position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none}
+@media(pointer:coarse){.print{display:none}}
 .dragging .drop{background:#dce9fb;border-style:solid}
 .privacy{color:var(--mute);font-size:14px;margin:26px 2px 0!important}
 
