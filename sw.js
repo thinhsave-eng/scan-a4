@@ -38,9 +38,13 @@ async function getLib(url, path) {
 async function getApp(req) {
   const c = await caches.open(APP);
   try {
-    const r = await fetch(req, { signal: AbortSignal.timeout(4000) });
-    if (r.ok) await c.put(req, r.clone());
-    return r;
+    // no-cache ở cả hai chiều: nếu không, bản cũ còn hiện tới 10 phút sau khi cập nhật
+    const r = await fetch(req, { cache: 'no-cache', signal: AbortSignal.timeout(4000) });
+    if (!r.ok) return r;
+    const headers = new Headers(r.headers); headers.set('Cache-Control', 'no-cache');
+    const res = new Response(r.body, { headers });
+    await c.put(req, res.clone());
+    return res;
   } catch (err) {
     const hit = await c.match(req, { ignoreSearch: true });
     if (hit) return hit;
