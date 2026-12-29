@@ -35,8 +35,7 @@ async function addPage(canvas, quad, replace, pdf = false) {
 function drawGrid() {
   if (pages.length) unsaved.add('scan'); else unsaved.delete('scan');
   $('empty').hidden = pages.length > 0;
-  $('exports').hidden = $('scanHead').hidden = !pages.length;
-  $('scanCount').textContent = `${pages.length} trang`;
+  $('exports').hidden = $('newScan').hidden = !pages.length;
   $('toPdf').disabled = $('toWord').disabled = $('toFind').disabled = $('newScan').disabled = $('imgIn').disabled = importing || pages.some((p) => !p.out || p.busy);
   $('camCount').textContent = pages.length ? `(${pages.length})` : '';
   $('grid').replaceChildren(...pages.map((p, i) => {
