@@ -35,8 +35,9 @@ async function addPage(canvas, quad, replace, pdf = false) {
 function drawGrid() {
   if (pages.length) unsaved.add('scan'); else unsaved.delete('scan');
   $('empty').hidden = pages.length > 0;
-  $('exports').hidden = !pages.length;
-  $('toPdf').disabled = $('toWord').disabled = $('toFind').disabled = $('imgIn').disabled = importing || pages.some((p) => !p.out || p.busy);
+  $('exports').hidden = $('scanHead').hidden = !pages.length;
+  $('scanCount').textContent = `${pages.length} trang`;
+  $('toPdf').disabled = $('toWord').disabled = $('toFind').disabled = $('newScan').disabled = $('imgIn').disabled = importing || pages.some((p) => !p.out || p.busy);
   $('camCount').textContent = pages.length ? `(${pages.length})` : '';
   $('grid').replaceChildren(...pages.map((p, i) => {
     const li = document.createElement('li'), b = document.createElement('button'), box = document.createElement('span'), s = document.createElement('small');
@@ -191,6 +192,14 @@ on('edDel', () => {
   pages.splice(pages.indexOf(cur), 1);
   if (cur.url) URL.revokeObjectURL(cur.url);
   closeEditor(); drawGrid();
+});
+
+let newArmed = 0;
+on('newScan', () => {
+  if (Date.now() - newArmed > 4000) { newArmed = Date.now(); toast(`Bấm lần nữa để xóa cả ${pages.length} trang. Trang chưa lưu sẽ mất`); return; }
+  newArmed = 0; $('toast').hidden = true;
+  for (const p of pages.splice(0)) URL.revokeObjectURL(p.url);
+  drawGrid();
 });
 
 on('edCrop', async () => {
