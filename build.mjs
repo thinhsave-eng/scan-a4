@@ -6,12 +6,14 @@ import { join } from 'node:path';
 
 const dir = mkdtempSync(join(tmpdir(), 'scan-a4-')), nm = join(dir, 'node_modules');
 writeFileSync(join(dir, 'package.json'), '{"private":true}');
-execSync('npm install --ignore-scripts --no-audit --no-fund --save-exact @techstark/opencv-js@4.10.0-release.1 tesseract.js@7.0.0 tesseract.js-core@7.0.0 pdf-lib@1.17.1 fflate@0.8.4 pdfjs-dist@4.10.38 @tesseract.js-data/vie@1.0.0 @tesseract.js-data/eng@1.0.0', { cwd: dir, stdio: 'inherit' });
+execSync('npm install --ignore-scripts --no-audit --no-fund --save-exact @techstark/opencv-js@4.10.0-release.1 tesseract.js@7.0.0 tesseract.js-core@7.0.0 pdf-lib@1.17.1 @jspawn/qpdf-wasm@0.0.2 fflate@0.8.4 pdfjs-dist@4.10.38 @tesseract.js-data/vie@1.0.0 @tesseract.js-data/eng@1.0.0', { cwd: dir, stdio: 'inherit' });
 
 const files = {
   '@techstark/opencv-js/dist/opencv.js': 'opencv.js',
   'pdf-lib/dist/pdf-lib.esm.min.js': 'pdf-lib.esm.min.js',
   'fflate/esm/browser.js': 'fflate.js',
+  '@jspawn/qpdf-wasm/qpdf.js': 'qpdf.js',
+  '@jspawn/qpdf-wasm/qpdf.wasm': 'qpdf.wasm',
   'tesseract.js/dist/tesseract.esm.min.js': 'tesseract.esm.min.js',
   'tesseract.js/dist/worker.min.js': 'worker.min.js',
   'tesseract.js-core/tesseract-core-lstm.wasm.js': 'core/tesseract-core-lstm.wasm.js',

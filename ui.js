@@ -126,7 +126,11 @@ export const routes = {
   trang: ['viewTools', 'Sắp xếp trang', 'Đổi thứ tự, xoay, xóa từng trang rồi xuất ra file mới.'],
   so: ['viewTools', 'Đánh số, đóng dấu', 'Thêm số trang và dấu chữ như BẢN SAO vào mọi trang.'],
   anh: ['viewTools', 'Ảnh sang PDF', 'Chọn ảnh, mỗi ảnh thành một trang A4.'],
-  dien: ['viewFill', 'Điền chữ, chữ ký', 'Đặt chữ, ngày tháng, dấu tích hoặc ảnh chữ ký lên trang.'],
+  chim: ['viewTools', 'Dấu chìm', 'Thêm chữ mờ như BẢN SAO, NỘI BỘ lên mọi trang. Chọn nội dung, màu, độ đậm rồi xuất.'],
+  dien: ['viewFill', 'Sửa, điền, ký PDF', 'Sửa chữ có sẵn, thêm chữ, chữ ký, che trắng, tô sáng, khoanh vùng hoặc xóa hẳn thông tin mật.'],
+  khoa: ['viewLock', 'Đặt mật khẩu', 'Khóa file trước khi gửi. Chỉ người có mật khẩu mới mở được.'],
+  mokhoa: ['viewUnlock', 'Mở khóa PDF', 'Lưu một bản không còn mật khẩu, không bị chặn in, sao chép. Chỉ dùng với file mình có quyền sử dụng.'],
+  sosanh: ['viewCompare', 'So sánh hai bản', 'Tìm chỗ bị sửa giữa hai bản PDF hoặc Word: con số, điều khoản, câu thêm hoặc bỏ.'],
   nen: ['viewShrink', 'Nén PDF', 'Giảm dung lượng để gửi thư. Hiệu quả nhất với file scan.'],
   doi: ['viewConvert', 'Chuyển đổi PDF', 'Chuyển PDF sang Word, Excel hoặc ảnh.'],
 };
@@ -134,9 +138,20 @@ function show() {
   const [id, title, help] = routes[location.hash.slice(1)] ?? ['home', 'PDF KIT'];
   document.querySelectorAll('main').forEach((m) => { m.hidden = m.id !== id; });
   $('bar').hidden = id !== 'viewScan'; $('back').hidden = id === 'home';
-  $('title').textContent = title;
+  $('title').textContent = title; $('theme').hidden = id !== 'home';
   const h = $(id).querySelector('.help'); if (h) h.textContent = help;
   scrollTo(0, 0);
 }
 addEventListener('hashchange', show);
 show();
+
+/* ---------- Tìm công cụ ---------- */
+const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+const tiles = [...document.querySelectorAll('.tiles a')].map((a) => [a, plain(`${a.textContent} ${a.dataset.k ?? ''}`)]);
+on('find', () => {
+  const q = plain($('find').value).split(/\s+/).filter(Boolean);
+  for (const [a, t] of tiles) a.hidden = !q.every((w) => t.includes(w));
+  document.querySelectorAll('.tiles').forEach((g) => { g.hidden = g.previousElementSibling.hidden = !g.querySelector('a:not([hidden])'); });
+  $('none').hidden = tiles.some(([a]) => !a.hidden);
+}, 'input');
+$('find').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.querySelector('.tiles a:not([hidden])')?.click(); });

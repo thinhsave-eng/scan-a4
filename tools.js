@@ -100,9 +100,9 @@ async function build(list) {
         const w = Math.min(30 * s.ar, W * 0.45), h = w / s.ar, q = place(pg, W - w - 22, H - h - 20);
         pg.drawImage(img, { x: q.x, y: q.y, width: w, height: h, rotate: degrees(q.r), opacity: 0.9 });
       } else {
-        const a = Math.atan2(H, W), w = Math.min(Math.hypot(W, H) * 0.62, s.ar * 110), h = w / s.ar;
+        const a = $('tsPos').value === 'flat' ? 0 : Math.atan2(H, W), w = Math.min((a ? Math.hypot(W, H) : W) * 0.62, s.ar * 110), h = w / s.ar;
         const q = place(pg, W / 2 - w / 2 * Math.cos(a) + h / 2 * Math.sin(a), H / 2 - w / 2 * Math.sin(a) - h / 2 * Math.cos(a));
-        pg.drawImage(img, { x: q.x, y: q.y, width: w, height: h, rotate: degrees(q.r + a * 180 / Math.PI), opacity: 0.22 });
+        pg.drawImage(img, { x: q.x, y: q.y, width: w, height: h, rotate: degrees(q.r + a * 180 / Math.PI), opacity: +$('tsOp').value });
       }
     }
   }
@@ -161,11 +161,15 @@ addEventListener('dragover', (e) => { if (!$('viewTools').hidden) e.preventDefau
 addEventListener('drop', (e) => { if ($('viewTools').hidden) return; e.preventDefault(); if (drag === null) addFiles([...e.dataTransfer.files]); });
 
 // Các ô Gộp, Tách, Sắp xếp, Đánh số, Ảnh sang PDF dùng chung màn hình này, chỉ khác tùy chọn mở sẵn
+let last = '';
 function preset() {
   const r = location.hash.slice(1);
-  if (!['gop', 'tach', 'trang', 'so', 'anh'].includes(r)) return;
+  if (!['gop', 'tach', 'trang', 'so', 'chim', 'anh'].includes(r)) return;
   $('tMode').value = r === 'tach' ? 'range' : 'one';
-  $('tOpts').open = r === 'so';
+  $('tOpts').open = r === 'so' || r === 'chim';
+  // vào mục Dấu chìm thì bật sẵn, sang mục khác thì tắt để không đóng dấu nhầm khi gộp, tách
+  if (r === 'chim') { $('tsOn').checked = true; $('tsPos').value = 'cross'; } else if (last === 'chim') { $('tsOn').checked = false; $('tsPos').value = 'corner'; }
+  last = r; $('tNum').hidden = r === 'chim' && !$('tnOn').checked;
   state();
 }
 addEventListener('hashchange', preset);

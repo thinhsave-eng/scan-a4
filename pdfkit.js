@@ -4,7 +4,7 @@ import { load, toBlob, toCanvas, isPdf } from './ui.js';
 export const norm = (a) => ((a % 360) + 360) % 360;
 export const pdfLib = () => load('./lib/pdf-lib.esm.min.js');
 // Chữ ký số luôn có /ByteRange nằm ngoài phần nén của PDF
-const isSigned = (u8) => /\/ByteRange\s*\[/.test(new TextDecoder('latin1').decode(u8));
+export const isSigned = (u8) => /\/ByteRange\s*\[/.test(new TextDecoder('latin1').decode(u8));
 export const signedNote = (names) => `File có chữ ký số: ${names}.\nBản xuất ra từ đây không còn giá trị chữ ký số. Giữ và gửi file gốc khi cần bản có giá trị pháp lý.`;
 
 export async function addImage(doc, blob) { // mỗi ảnh một trang A4
@@ -12,11 +12,11 @@ export async function addImage(doc, blob) { // mỗi ảnh một trang A4
   const [W, H] = land ? [841.89, 595.28] : [595.28, 841.89], k = Math.min(W / im.width, H / im.height);
   doc.addPage([W, H]).drawImage(im, { x: (W - im.width * k) / 2, y: (H - im.height * k) / 2, width: im.width * k, height: im.height * k });
 }
-export async function openView(data, name) {
+export async function openView(data, name, password) {
   const js = await load('./lib/pdfjs/pdf.min.mjs'), base = new URL('lib/pdfjs/', location.href).href;
   js.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';
-  return js.getDocument({ data, cMapUrl: base + 'cmaps/', cMapPacked: true, standardFontDataUrl: base + 'standard_fonts/' }).promise.catch((e) => {
-    throw new Error(e.name === 'PasswordException' ? `"${name}" đang đặt mật khẩu, cần gỡ mật khẩu trước` : `Không đọc được "${name}"`);
+  return js.getDocument({ data, password, cMapUrl: base + 'cmaps/', cMapPacked: true, standardFontDataUrl: base + 'standard_fonts/' }).promise.catch((e) => {
+    throw new Error(e.name === 'PasswordException' ? `"${name}" đang đặt mật khẩu. Mở khóa file ở mục Mở khóa PDF trước` : `Không đọc được "${name}"`);
   });
 }
 // Ảnh được đổi thành PDF một trang để các công cụ xử lý như nhau
@@ -26,7 +26,7 @@ export async function openDoc(f) {
   if (isPdf(f)) u8 = new Uint8Array(await f.arrayBuffer());
   else { const d = await PDFDocument.create(); await addImage(d, await toBlob(await toCanvas(f, 2400))); u8 = await d.save(); }
   try { lib = await PDFDocument.load(u8, { updateMetadata: false }); } catch (e) {
-    throw new Error(/encrypt/i.test(e.message) ? `"${f.name}" đang đặt mật khẩu hoặc khóa quyền, cần gỡ trước` : `Không đọc được "${f.name}"`);
+    throw new Error(/encrypt/i.test(e.message) ? `"${f.name}" đang đặt mật khẩu hoặc bị chặn quyền. Mở khóa file ở mục Mở khóa PDF trước` : `Không đọc được "${f.name}"`);
   }
   const signed = isSigned(u8);
   return { name: f.name, size: f.size, n: lib.getPageCount(), lib, signed, view: await openView(u8, f.name) };

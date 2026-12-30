@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { safeName, defaultName, parseRanges, blocksToText, docxParts } from './util.js';
+import { words, isPageNo, diff } from './diff.js';
 import { toLines, linesToBlocks, linesToRows, parseNumber, xlsxParts } from './table.js';
 assert.equal(safeName(' Công văn 405/VTNS.pdf '), 'Công văn 405-VTNS');
 assert.equal(safeName('...'), 'Scan');
@@ -24,4 +25,15 @@ assert.ok(rows[1].head && rows[3].table && !rows[4].table);
 assert.ok(blocksToText(linesToBlocks(L2)).split('\n').length === 5);
 const sh = xlsxParts([{ name: 'A&B', rows }])['xl/worksheets/sheet1.xml'];
 assert.ok(sh.includes('<c r="D3" s="2"><v>1500000</v></c>') && sh.includes('<c r="C4" s="2"><v>11000</v></c>'));
+const D = (a, b) => { const x = words(a), y = words(b); return diff(x, y).map((d) => [x.slice(d.a0, d.a1).join(' '), y.slice(d.b0, d.b1).join(' ')]); };
+assert.deepEqual(D('giao hàng trong 15 ngày kể từ ngày ký', 'giao hàng trong 20 ngày kể từ ngày ký'), [['15', '20']]);
+assert.deepEqual(D('a b c d e f', 'a b e f g'), [['c d', ''], ['', 'g']]);
+assert.deepEqual(D('một', 'một'), []); assert.deepEqual(D('', 'x y'), [['', 'x y']]); assert.deepEqual(D('x', ''), [['x', '']]);
+assert.equal(diff(Array.from({ length: 60 }, (_, i) => `a${i}`), Array.from({ length: 60 }, (_, i) => `b${i}`), 50), null);
+for (let t = 0; t < 300; t++) { // ghép lại từ các chỗ khác phải ra đúng bản mới
+  const w = () => Array.from({ length: Math.random() * 14 | 0 }, () => 'abc'[Math.random() * 3 | 0]), a = w(), b = w(), out = []; let i = 0;
+  for (const d of diff(a, b)) { out.push(...a.slice(i, d.a0), ...b.slice(d.b0, d.b1)); i = d.a1; }
+  assert.deepEqual([...out, ...a.slice(i)], b);
+}
+assert.ok(isPageNo('Trang 3/12') && isPageNo('- 5 -') && !isPageNo('12 tháng'));
 console.log('OK');

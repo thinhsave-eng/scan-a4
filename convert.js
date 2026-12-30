@@ -37,15 +37,15 @@ job('nGo', 'nMsg', async (say) => {
 });
 
 /* ---------- Chuyển đổi ---------- */
-async function linesOf(pg) {
+export async function linesOf(pg) {
   const v = pg.getViewport({ scale: 1 }), { items } = await pg.getTextContent();
   return toLines(items.map((t) => {
     const [x, y] = v.convertToViewportPoint(t.transform[4], t.transform[5]);
     return { str: t.str, x, y, w: t.width, h: Math.hypot(t.transform[2], t.transform[3]) || t.height };
   }));
 }
-const hasText = (lines) => lines.reduce((s, l) => s + l.cells.reduce((a, c) => a + c.text.length, 0), 0) >= 30; // ít hơn coi là trang scan
-const ocrScale = (pg) => { const v = pg.getViewport({ scale: 1 }); return 3000 / Math.max(v.width, v.height); };
+export const hasText = (lines) => lines.reduce((s, l) => s + l.cells.reduce((a, c) => a + c.text.length, 0), 0) >= 30; // ít hơn coi là trang scan
+export const ocrScale = (pg) => { const v = pg.getViewport({ scale: 1 }); return 3000 / Math.max(v.width, v.height); };
 
 const TO = {
   async jpg(d, say, ext = 'jpg') {

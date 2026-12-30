@@ -2,7 +2,7 @@
 // Thư viện: lấy trong lib/ nếu có, không có thì tải đúng phiên bản từ kho npm (jsDelivr).
 // Đổi phiên bản thư viện thì đổi cả tên LIB.
 const LIB = 'lib-1', APP = 'app', CDN = 'https://cdn.jsdelivr.net/npm/';
-const app = ['./', 'app.js', 'ui.js', 'image.js', 'crop.js', 'ocr.js', 'util.js', 'pdfkit.js', 'table.js', 'convert.js', 'tools.js', 'fill.js', 'card.js',
+const app = ['./', 'app.js', 'ui.js', 'image.js', 'crop.js', 'ocr.js', 'util.js', 'pdfkit.js', 'table.js', 'convert.js', 'tools.js', 'fill.js', 'card.js', 'theme.js', 'protect.js', 'compare.js', 'diff.js',
   'style.css', 'tools.css', 'manifest.webmanifest', 'icon.svg'];
 const from = {
   'opencv.js': '@techstark/opencv-js@4.10.0-release.1/dist/opencv.js',
@@ -10,6 +10,7 @@ const from = {
   'fflate.js': 'fflate@0.8.4/esm/browser.js',
   'tesseract.esm.min.js': 'tesseract.js@7.0.0/dist/tesseract.esm.min.js',
   'worker.min.js': 'tesseract.js@7.0.0/dist/worker.min.js',
+  'qpdf.': '@jspawn/qpdf-wasm@0.0.2/qpdf.',
   'core/': 'tesseract.js-core@7.0.0/',
   'lang/vie': '@tesseract.js-data/vie@1.0.0/4.0.0_best_int/vie',
   'lang/eng': '@tesseract.js-data/eng@1.0.0/4.0.0_best_int/eng',
@@ -30,7 +31,7 @@ async function getLib(url, path) {
   const k = Object.keys(from).find((x) => path.startsWith(x));
   if (!r.ok && k) r = await fetch(CDN + from[k] + path.slice(k.length));
   if (!r.ok) return r;
-  const type = /\.m?js$/.test(path) ? 'text/javascript' : 'application/octet-stream';
+  const type = /\.m?js$/.test(path) ? 'text/javascript' : /\.wasm$/.test(path) ? 'application/wasm' : 'application/octet-stream';
   const res = new Response(await r.blob(), { headers: { 'Content-Type': type } });
   await c.put(url, res.clone());
   return res;

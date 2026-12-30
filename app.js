@@ -257,7 +257,7 @@ on('ocSave', async () => {
   document.querySelector('link[rel=apple-touch-icon]').href = c.toDataURL();
 })().catch(console.error);
 
-const OFFLINE = ['pdf-lib.esm.min.js', 'fflate.js', 'tesseract.esm.min.js', 'worker.min.js', 'pdfjs/pdf.min.mjs', 'pdfjs/pdf.worker.min.mjs',
+const OFFLINE = ['pdf-lib.esm.min.js', 'qpdf.js', 'qpdf.wasm', 'fflate.js', 'tesseract.esm.min.js', 'worker.min.js', 'pdfjs/pdf.min.mjs', 'pdfjs/pdf.worker.min.mjs',
   'lang/vie.traineddata.gz', 'lang/eng.traineddata.gz', 'core/tesseract-core-simd-lstm.wasm.js', 'core/tesseract-core-relaxedsimd-lstm.wasm.js'];
 (async () => {
   const sw = navigator.serviceWorker, msg = $('load');
