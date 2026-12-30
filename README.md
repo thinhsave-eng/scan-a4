@@ -8,7 +8,7 @@ App web quét văn bản và xử lý PDF trên điện thoại, máy tính. M�
 - Sửa chữ có sẵn, che trắng, tô sáng, khung, mũi tên; xóa hẳn thông tin mật (trang đó đổi thành ảnh)
 - Đặt mật khẩu, chặn in, chặn sao chép; mở khóa file đã biết mật khẩu
 - So sánh hai bản PDF, Word: khác chữ và khác hình
-- Giao diện sáng, tối; ô tìm công cụ trên máy tính
+- Giao diện sáng, tối
 - Chuyển PDF sang Word, Excel, JPG, PNG; ảnh sang PDF
 - Thêm lớp chữ cho bản scan để tìm và chép
 - Điền chữ, ngày, dấu tích, ảnh chữ ký lên trang; ghép CCCD 2 mặt vào một trang A4

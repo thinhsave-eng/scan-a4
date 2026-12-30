@@ -144,14 +144,3 @@ function show() {
 }
 addEventListener('hashchange', show);
 show();
-
-/* ---------- Tìm công cụ ---------- */
-const plain = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
-const tiles = [...document.querySelectorAll('.tiles a')].map((a) => [a, plain(`${a.textContent} ${a.dataset.k ?? ''}`)]);
-on('find', () => {
-  const q = plain($('find').value).split(/\s+/).filter(Boolean);
-  for (const [a, t] of tiles) a.hidden = !q.every((w) => t.includes(w));
-  document.querySelectorAll('.tiles').forEach((g) => { g.hidden = g.previousElementSibling.hidden = !g.querySelector('a:not([hidden])'); });
-  $('none').hidden = tiles.some(([a]) => !a.hidden);
-}, 'input');
-$('find').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.querySelector('.tiles a:not([hidden])')?.click(); });
